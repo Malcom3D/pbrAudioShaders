@@ -17,7 +17,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import os
-import shutil
 import numpy as np
 from typing import List, Tuple, Any, Dict
 from dataclasses import dataclass, field

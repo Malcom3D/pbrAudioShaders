@@ -243,9 +243,21 @@ class physicsEngine:
         self.progress = _update_status(f"{self.status_dir}", "/bake", self.progress + self.progress_ratio)
 
     def _collision(self):
+        config = self.entity_manager.get('config')
+        n_solvers = config.system.physical_core*4
         collisions = self.entity_manager.get('collisions')
-        tasks_collision = [self.collision(collisions[collision_idx]) for collision_idx in collisions.keys()]
-        results_collision = compute(*tasks_collision)
+        tasks_collision = []
+        for collision_idx in collisions.keys():
+            if n_solvers > 0:
+                tasks_collision += [self.collision(collisions[collision_idx])]
+                n_solvers -= 1
+            else:
+                results_collision = compute(*tasks_collision)
+                tasks_collision = []
+                n_solvers = config.system.physical_core*4
+
+#        tasks_collision = [self.collision(collisions[collision_idx]) for collision_idx in collisions.keys()]
+#        results_collision = compute(*tasks_collision)
 
         # Save collision data
         self._save_data()
