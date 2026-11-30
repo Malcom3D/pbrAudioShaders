@@ -181,88 +181,28 @@ class physicsEngine:
         self.progress = _update_status(f"{self.status_dir}", "/bake", self.progress + self.progress_ratio)
 
     def _pos(self):
-        config = self.entity_manager.get('config')
-        process_limit = config.system.process_limit
-        tasks_pos = []
-        for obj_idx in self.obj_dyn:
-            if process_limit > 0:
-                tasks_pos += [self.position(obj_idx)]
-                process_limit -= 1
-            else: 
-                results_pos = compute(*tasks_pos)
-                tasks_pos = []
-                process_limit = config.system.process_limit
-
-#        tasks_pos = [self.position(obj_idx) for obj_idx in self.obj_dyn]
-#        results_pos = compute(*tasks_pos)
+        tasks_pos = [self.position(obj_idx) for obj_idx in self.obj_dyn]
+        results_pos = compute(*tasks_pos)
         self.progress = _update_status(f"{self.status_dir}", "/bake", self.progress + self.progress_ratio)
 
     def _rot(self):
-        config = self.entity_manager.get('config')
-        process_limit = config.system.process_limit
-        tasks_rot = [] 
-        for obj_idx in self.obj_dyn:
-            if process_limit > 0:
-                tasks_rot += [self.rotation(obj_idx)]
-                process_limit -= 1
-            else:
-                results_rot = compute(*tasks_rot)
-                tasks_rot = []
-                process_limit = config.system.process_limit
-
-#        tasks_rot = [self.rotation(obj_idx) for obj_idx in self.obj_dyn]
-#        results_rot = compute(*tasks_rot)
+        tasks_rot = [self.rotation(obj_idx) for obj_idx in self.obj_dyn]
+        results_rot = compute(*tasks_rot)
         self.progress = _update_status(f"{self.status_dir}", "/bake", self.progress + self.progress_ratio)
 
     def _vertex(self):
-        config = self.entity_manager.get('config')
-        process_limit = config.system.process_limit
-        tasks_vertex = []
-        for obj_idx in self.obj_dyn:
-            if process_limit > 0:
-                tasks_vertex += [self.vertex(obj_idx)]
-                process_limit -= 1
-            else:
-                results_vertex = compute(*tasks_vertex)
-                tasks_vertex = []
-                process_limit = config.system.process_limit
-
-#        tasks_vertex = [self.vertex(obj_idx) for obj_idx in self.obj_dyn]
-#        results_vertex = compute(*tasks_vertex)
+        tasks_vertex = [self.vertex(obj_idx) for obj_idx in self.obj_dyn]
+        results_vertex = compute(*tasks_vertex)
         self.progress = _update_status(f"{self.status_dir}", "/bake", self.progress + self.progress_ratio)
 
     def _norm(self):
-        config = self.entity_manager.get('config')
-        process_limit = config.system.process_limit
-        tasks_norm = []
-        for obj_idx in self.obj_dyn:
-            if process_limit > 0:
-                tasks_norm += [self.normal(obj_idx)]
-                process_limit -= 1
-            else:
-                results_norm = compute(*tasks_norm)
-                tasks_norm = []
-                process_limit = config.system.process_limit
-
-#        tasks_norm = [self.normal(obj_idx) for obj_idx in self.obj_dyn]
-#        results_norm = compute(*tasks_norm)
+        tasks_norm = [self.normal(obj_idx) for obj_idx in self.obj_dyn]
+        results_norm = compute(*tasks_norm)
         self.progress = _update_status(f"{self.status_dir}", "/bake", self.progress + self.progress_ratio)
 
     def _traj(self):
-        config = self.entity_manager.get('config')
-        process_limit = config.system.process_limit
-        tasks_traj = []
-        for obj_idx in self.obj_dyn:
-            if process_limit > 0:
-                tasks_traj += [self.trajectory(obj_idx)]
-                process_limit -= 1
-            else:
-                results_traj = compute(*tasks_traj)
-                tasks_traj = []
-                process_limit = config.system.process_limit
-
-#        tasks_traj = [self.trajectory(obj_idx) for obj_idx in self.obj_dyn]
-#        results_traj = compute(*tasks_traj)
+        tasks_traj = [self.trajectory(obj_idx) for obj_idx in self.obj_dyn]
+        results_traj = compute(*tasks_traj)
 
         # Remove temporary trajectory data for this object
         for obj_idx in self.obj_dyn + self.obj_static:
@@ -279,20 +219,8 @@ class physicsEngine:
         self.progress = _update_status(f"{self.status_dir}", "/bake", self.progress + self.progress_ratio)
 
     def _dists(self):
-        config = self.entity_manager.get('config')
-        process_limit = config.system.process_limit
-        tasks_dists = []
-        for objs_idx in self.obj_pairs:
-            if process_limit > 0:
-                tasks_dists += [self.distances(objs_idx)]
-                process_limit -= 1
-            else:
-                results_dists = compute(*tasks_dists)
-                tasks_dists = []
-                process_limit = config.system.process_limit
-
-#        tasks_dists = [self.distances(objs_idx) for objs_idx in self.obj_pairs]
-#        results_dists = compute(*tasks_dists)
+        tasks_dists = [self.distances(objs_idx) for objs_idx in self.obj_pairs]
+        results_dists = compute(*tasks_dists)
 
         # Save collision data
         self._save_data()
