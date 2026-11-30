@@ -306,7 +306,6 @@ class physicsEngine:
 
         self.progress = _update_status(f"{self.status_dir}", "/bake", self.progress + self.progress_ratio)
 
-
     def _cleanup_tmp_trajectories(self, obj_idx: int):
         """Remove temporary trajectory data for the given object."""
         from pbrAudioCommon import KleptoEntityStore, tmpTrajectoryData
