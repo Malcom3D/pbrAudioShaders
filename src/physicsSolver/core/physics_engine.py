@@ -171,35 +171,13 @@ class physicsEngine:
         debug_print("Force synth Storage schema registered.")
 
     def _proxy(self):
-        config = self.entity_manager.get('config')
-        process_limit = config.system.process_limit
-        tasks_proxy = []
-        for obj_idx in self.obj_dyn + self.obj_static:
-            if process_limit > 0:
-                tasks_proxy += [self.proxy(obj_idx)]
-            else:
-                results_proxy = compute(*tasks_proxy)
-                tasks_proxy = []
-                process_limit = config.system.process_limit
-
-#        tasks_proxy = [self.proxy(obj_idx) for obj_idx in self.obj_dyn + self.obj_static]
-#        results_proxy = compute(*tasks_proxy)
+        tasks_proxy = [self.proxy(obj_idx) for obj_idx in self.obj_dyn + self.obj_static]
+        results_proxy = compute(*tasks_proxy)
         self.progress = _update_status(f"{self.status_dir}", "/proxy", self.progress + self.progress_ratio)
 
     def _static(self):
-        config = self.entity_manager.get('config')
-        process_limit = config.system.process_limit
-        tasks_static = []
-        for obj_idx in self.obj_static:
-            if process_limit > 0:
-                tasks_static += [self.static(obj_idx)]
-            else:
-                results_static = compute(*tasks_static)
-                tasks_static = []
-                process_limit = config.system.process_limit
-
-#        tasks_static = [self.static(obj_idx) for obj_idx in self.obj_static]
-#        results_static = compute(*tasks_static)
+        tasks_static = [self.static(obj_idx) for obj_idx in self.obj_static]
+        results_static = compute(*tasks_static)
         self.progress = _update_status(f"{self.status_dir}", "/bake", self.progress + self.progress_ratio)
 
     def _pos(self):
@@ -209,6 +187,7 @@ class physicsEngine:
         for obj_idx in self.obj_dyn:
             if process_limit > 0:
                 tasks_pos += [self.position(obj_idx)]
+                process_limit -= 1
             else: 
                 results_pos = compute(*tasks_pos)
                 tasks_pos = []
@@ -225,6 +204,7 @@ class physicsEngine:
         for obj_idx in self.obj_dyn:
             if process_limit > 0:
                 tasks_rot += [self.rotation(obj_idx)]
+                process_limit -= 1
             else:
                 results_rot = compute(*tasks_rot)
                 tasks_rot = []
@@ -241,6 +221,7 @@ class physicsEngine:
         for obj_idx in self.obj_dyn:
             if process_limit > 0:
                 tasks_vertex += [self.vertex(obj_idx)]
+                process_limit -= 1
             else:
                 results_vertex = compute(*tasks_vertex)
                 tasks_vertex = []
@@ -257,6 +238,7 @@ class physicsEngine:
         for obj_idx in self.obj_dyn:
             if process_limit > 0:
                 tasks_norm += [self.normal(obj_idx)]
+                process_limit -= 1
             else:
                 results_norm = compute(*tasks_norm)
                 tasks_norm = []
@@ -273,6 +255,7 @@ class physicsEngine:
         for obj_idx in self.obj_dyn:
             if process_limit > 0:
                 tasks_traj += [self.trajectory(obj_idx)]
+                process_limit -= 1
             else:
                 results_traj = compute(*tasks_traj)
                 tasks_traj = []
@@ -299,9 +282,10 @@ class physicsEngine:
         config = self.entity_manager.get('config')
         process_limit = config.system.process_limit
         tasks_dists = []
-        for obj_idx in self.obj_pairs:
+        for objs_idx in self.obj_pairs:
             if process_limit > 0:
                 tasks_dists += [self.distances(objs_idx)]
+                process_limit -= 1
             else:
                 results_dists = compute(*tasks_dists)
                 tasks_dists = []
@@ -330,6 +314,7 @@ class physicsEngine:
         for obj_idx in obj_ids:
             if process_limit > 0:
                 tasks_force += [self.force(obj_idx)]
+                process_limit -= 1
             else:
                 results_force = compute(*tasks_force)
                 tasks_force = []
