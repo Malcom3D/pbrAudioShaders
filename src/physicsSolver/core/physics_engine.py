@@ -227,6 +227,7 @@ class physicsEngine:
         self.progress = _update_status(f"{self.status_dir}", "/bake", self.progress + self.progress_ratio)
 
     def _force(self):
+        config = self.entity_manager.get('config')
         collisions = self.entity_manager.get('collisions')
         obj_ids = []
         for collision_idx in collisions.keys():
@@ -234,9 +235,17 @@ class physicsEngine:
             obj_ids.append(collisions[collision_idx].obj2_idx)
         obj_ids = np.unique(obj_ids)
         debug_print(f'Starting processing of ForceDataSequence for {obj_ids}')
+
         # ToDo add obj_idx for other synth (e.g. eolian)
-        tasks_force = [self.force(obj_idx) for obj_idx in obj_ids]
-        results_force = compute(*tasks_force)
+        n_solvers = config.system.physical_core*4
+        tasks_force = []
+        for obj_idx in obj_ids:
+            if n_solvers > 0:
+                tasks_force += [self.force(obj_idx)]
+            else:
+                results_force = compute(*tasks_force)
+                tasks_force = []
+                n_solvers = config.system.physical_core*4
 
         # Save force data
         self._save_data()
