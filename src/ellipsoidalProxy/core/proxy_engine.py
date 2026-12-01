@@ -128,6 +128,7 @@ class ProxyEngine:
             track_names=track_names,
             signal_type="float32",
             total_samples=int(self.total_samples),
+            absolute_sample_idx=absolute_sample_idx,
             sample_rate=int(config.system.sample_rate),
             bit_depth=config.system.bit_depth,
             subtype='FLOAT',

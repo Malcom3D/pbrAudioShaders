@@ -132,6 +132,7 @@ class physicsEngine:
         debug_print("Registering storage schema for audio-force tracks...")
         config = self.entity_manager.get('config')
         track_names = ['non_collision', 'impact', 'sliding', 'scraping', 'rolling', 'coupling_strength']
+        absolute_sample_idx = (config.system.start_frame - 1) * config.system.sample_rate
         if config.system.enable_noise_enhancement:
             track_names += ['sliding_sound', 'scraping_sound', 'rolling_sound']
 
@@ -159,6 +160,7 @@ class physicsEngine:
             track_names=track_names,
             signal_type="float32",
             total_samples=int(self.total_samples),
+            absolute_sample_idx=absolute_sample_idx,
             sample_rate=config.system.sample_rate,
             bit_depth=config.system.bit_depth,
             subtype='FLOAT',
