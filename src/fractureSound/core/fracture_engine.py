@@ -101,6 +101,7 @@ class fractureEngine:
         config = self.entity_manager.get('config')
         debug_print("Registering storage schema for fracture tracks...")
 
+        absolute_sample_idx = (config.system.start_frame - 1) * config.system.sample_rate
         track_names = ['shatter', 'crack', 'snap', 'ringdown', 'tick']
 
         default_behaviors = {
