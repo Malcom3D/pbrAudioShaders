@@ -239,7 +239,7 @@ class physicsEngine:
         debug_print(f'Starting processing of ForceDataSequence for {obj_ids}')
 
         # ToDo add obj_idx for other synth (e.g. eolian)
-        process_limit = config.system.process_limit
+        process_limit = min(config.system.process_limit, len(obj_ids))
         tasks_force = []
         for obj_idx in obj_ids:
             if process_limit > 0:
@@ -248,7 +248,7 @@ class physicsEngine:
             else:
                 results_force = compute(*tasks_force)
                 tasks_force = []
-                process_limit = config.system.process_limit
+                process_limit = min(config.system.process_limit, len(obj_ids))
 
         # Save force data
         self._save_data()
@@ -256,8 +256,8 @@ class physicsEngine:
 
     def _collision(self):
         config = self.entity_manager.get('config')
-        process_limit = config.system.process_limit
         collisions = self.entity_manager.get('collisions')
+        process_limit = min(config.system.process_limit, len(collisions))
         tasks_collision = []
         for collision_idx in collisions.keys():
             if process_limit > 0:
@@ -266,7 +266,7 @@ class physicsEngine:
             else:
                 results_collision = compute(*tasks_collision)
                 tasks_collision = []
-                process_limit = config.system.process_limit
+                process_limit = min(config.system.process_limit, len(collisions))
 
 #        tasks_collision = [self.collision(collisions[collision_idx]) for collision_idx in collisions.keys()]
 #        results_collision = compute(*tasks_collision)
@@ -277,7 +277,7 @@ class physicsEngine:
 
     def _force_synth(self):
         config = self.entity_manager.get('config')
-        process_limit = config.system.process_limit
+        process_limit = min(config.system.process_limit, len(self.obj_dyn))
         collisions = self.entity_manager.get('collisions')
         tasks_force_synth = []
         for obj_idx in self.obj_dyn:
@@ -287,7 +287,7 @@ class physicsEngine:
             else:
                 results_force_synth = compute(*tasks_force_synth)
                 tasks_force_synth = []
-                process_limit = config.system.process_limit
+                process_limit = min(config.system.process_limit, len(self.obj_dyn))
 
 #        tasks_force_synth = [self.force_synth(obj_idx, self.storage_engine) for obj_idx in self.obj_dyn]
 #        results_force_synth = compute(*tasks_force_synth)
