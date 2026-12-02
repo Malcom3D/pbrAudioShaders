@@ -325,12 +325,14 @@ class CollisionSolver:
         score_vertex_ids1 = np.full((delta_sample, n_verts1), -1)
         score_vertex_ids2 = np.full((delta_sample, n_verts2), -1)
         for idx, row in enumerate(tmp_score_vertex_ids1):
-            score_vertex_ids1[idx][0:np.unique(row).shape[0]] = np.unique(row)
-#            if idx - start_sample >= 0 and stop_sample - idx > 0:
-#            score_vertex_ids1[idx - start_sample, :np.unique(row).shape[0]] = np.unique(row)
+            if idx >= start_sample and idx < stop_sample:
+                idx = idx - start_sample
+                score_vertex_ids1[idx][0:np.unique(row).shape[0]] = np.unique(row)
+#                score_vertex_ids1[idx - start_sample, :np.unique(row).shape[0]] = np.unique(row)
         for idx, row in enumerate(tmp_score_vertex_ids2):
-            score_vertex_ids2[idx][0:np.unique(row).shape[0]] = np.unique(row)
-#            if idx - start_sample >= 0 and stop_sample - idx > 0:
+            if idx >= start_sample and idx < stop_sample:
+                idx = idx - start_sample
+                score_vertex_ids2[idx][0:np.unique(row).shape[0]] = np.unique(row)
 #            score_vertex_ids2[idx - start_sample, :np.unique(row).shape[0]] = np.unique(row)
 
         score_track1.add_event(ScoreEvent(coll_obj=config_obj2.idx, start_sample=start_sample, stop_sample=stop_sample, type=score_type1, contact_area=score_contact_area1, vertex_ids=score_vertex_ids1))
