@@ -128,7 +128,7 @@ class CollisionSolver:
             
             # Update score data
             if vertices1_idx is not None and vertices2_idx is not None:
-                self._update_score_data(sample_idx, start_samples, impact_end, contact_type, vertices1_idx, vertices2_idx, face_area1, face_area2, score_type1, score_type2, score_vertex_ids1, score_vertex_ids2, score_contact_area1, score_contact_area2, vertex1_id_list, vertex2_id_list, config_obj1, config_obj2)
+                score_vertex_ids1, score_vertex_ids2, vertex1_id_list, vertex2_id_list = self._update_score_data(sample_idx, start_samples, impact_end, contact_type, vertices1_idx, vertices2_idx, face_area1, face_area2, score_type1, score_type2, score_vertex_ids1, score_vertex_ids2, score_contact_area1, score_contact_area2, vertex1_id_list, vertex2_id_list, config_obj1, config_obj2)
 
                 debug_print(f"facing faces between {config_obj1.name} and {config_obj2.name} at sample {sample_idx}: {np.count_nonzero(vertices1_idx)} {np.count_nonzero(vertices2_idx)} at distance {collision_margin} for {ContactType(contact_type).name.lower()}")
 
@@ -314,6 +314,8 @@ class CollisionSolver:
 #            tmp_vertex_ids2 = score_vertex_ids2[sample_idx]
 #            tmp_vertex_ids2[vertices2_idx] = True
 #            score_vertex_ids2[sample_idx] = tmp_vertex_ids2
+
+        return score_vertex_ids1, score_vertex_ids2, vertex1_id_list, vertex2_id_list
 
     def _finalize_score_tracks(self, score_track1, score_track2, config_obj1, config_obj2, start_sample, stop_sample, score_type1, score_type2, tmp_score_vertex_ids1, tmp_score_vertex_ids2, score_contact_area1, score_contact_area2):
         """Add events to score tracks."""
