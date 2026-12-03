@@ -74,11 +74,11 @@ class physicsEngine:
         # Ensure status directory exists
         os.makedirs(self.status_dir, exist_ok=True)
 
-        obj_static, obj_dyn, obj_pairs = ([] for _ in range(3))
+#        obj_static, obj_dyn, obj_pairs = ([] for _ in range(3))
         for config_obj in config.objects:
-            if not config_obj.static and not config_obj.idx in obj_dyn:
+            if not config_obj.static and not config_obj.idx in self.obj_dyn:
                 self.obj_dyn.append(config_obj.idx)
-            if config_obj.static and not config_obj.idx in obj_static:
+            if config_obj.static and not config_obj.idx in self.obj_static:
                 self.obj_static.append(config_obj.idx)
         for i in range(len(config.objects)):
             for j in range(i + 1, len(config.objects)):
@@ -286,10 +286,10 @@ class physicsEngine:
         tasks_force_synth = []
         for obj_idx in self.obj_dyn:
             if process_limit > 0:
-                tasks_force_synth = [self.force_synth(obj_idx, self.storage_engine)]
+                tasks_force_synth += [self.force_synth(obj_idx, self.storage_engine)]
                 process_limit -= 1
             else:
-                tasks_force_synth = [self.force_synth(obj_idx, self.storage_engine)]
+                tasks_force_synth += [self.force_synth(obj_idx, self.storage_engine)]
                 results_force_synth = compute(*tasks_force_synth)
                 tasks_force_synth = []
                 process_limit = min(config.system.process_limit, len(self.obj_dyn)) - 1
