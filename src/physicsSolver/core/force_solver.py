@@ -19,7 +19,6 @@
 import os
 import numpy as np
 import trimesh
-from scipy.spatial import KDTree
 from scipy.interpolate import CubicSpline
 from dataclasses import dataclass
 from typing import List, Dict, Tuple, Optional, Any, Union
