@@ -263,7 +263,7 @@ class physicsEngine:
         process_limit = min(config.system.process_limit, len(collisions)) - 1
         tasks_collision = []
         for collision_idx in collisions.keys():
-            if process_limit > 0 and not collision_idx == collisions.keys()[-1]:
+            if process_limit > 0 and not collision_idx == list(collisions.keys())[-1]:
                 tasks_collision += [self.collision(collisions[collision_idx])]
                 process_limit -= 1
             else:
