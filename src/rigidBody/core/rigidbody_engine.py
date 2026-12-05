@@ -293,9 +293,19 @@ class rigidBodyEngine:
     def _proxy_synth(self):
         # ProxySynth
         if not len(self.obj_proxy_synth) == 0:
+            config = self.entity_manager.get('config')
+            process_limit = min(config.system.process_limit, len(self.obj_proxy_synth)) - 1
             proxy_engine = ProxyEngine(self.entity_manager)
-            tasks_proxy_synth = [proxy_engine.compute(obj_idx, self.total_samples) for obj_idx in self.obj_proxy_synth]
-            results_proxy_synth = compute(*tasks_proxy_synth)
+            tasks_proxy_synth = []
+            for obj_idx in self.obj_proxy_synth:
+                if process_limit > 0 and not obj_idx == self.obj_proxy_synth[-1]:
+                    tasks_proxy_synth += [proxy_engine.compute(obj_idx, self.total_samples)]
+                    process_limit -= 1
+                else:
+                    tasks_proxy_synth += [proxy_engine.compute(obj_idx, self.total_samples)]
+                    results_proxy_synth = compute(*tasks_proxy_synth)
+                    tasks_proxy_synth = []
+                    process_limit = min(config.system.process_limit, len(self.obj_proxy_synth)) - 1
 
             # apply ProxySynth postProcess
             debug_print('Apply ProxySynth postProcess...')

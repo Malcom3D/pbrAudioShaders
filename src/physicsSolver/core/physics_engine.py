@@ -243,7 +243,7 @@ class physicsEngine:
         tasks_force = []
         for obj_idx in obj_ids:
             debug_print(f'_force process_limit: {process_limit}')
-            if process_limit > 0:
+            if process_limit > 0 and not obj_idx == obj_ids[-1]:
                 tasks_force += [self.force(obj_idx)]
                 process_limit -= 1
             else:
@@ -263,7 +263,7 @@ class physicsEngine:
         process_limit = min(config.system.process_limit, len(collisions)) - 1
         tasks_collision = []
         for collision_idx in collisions.keys():
-            if process_limit > 0:
+            if process_limit > 0 and not collision_idx == collisions.keys()[-1]:
                 tasks_collision += [self.collision(collisions[collision_idx])]
                 process_limit -= 1
             else:
@@ -285,7 +285,7 @@ class physicsEngine:
         collisions = self.entity_manager.get('collisions')
         tasks_force_synth = []
         for obj_idx in self.obj_dyn:
-            if process_limit > 0:
+            if process_limit > 0 and not obj_idx == self.obj_dyn[-1]:
                 tasks_force_synth += [self.force_synth(obj_idx, self.storage_engine)]
                 process_limit -= 1
             else:
