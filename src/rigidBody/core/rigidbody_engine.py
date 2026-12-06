@@ -314,10 +314,11 @@ class rigidBodyEngine:
         self.progress = _update_status(f"{self.status_dir}", "/bake", 90)
 
     def _post_process(self):
-        from ..lib.post_process import postProcess
+        if not len(self.obj_modal) == 0:
+            from ..lib.post_process import postProcess
 
-        sp = postProcess(self.entity_manager, storage_engine=self.storage_engine)
-        sp.apply()
+            sp = postProcess(self.entity_manager, storage_engine=self.storage_engine)
+            sp.apply()
 
         self.progress = _update_status(f"{self.status_dir}", "/bake", 99)
 
