@@ -220,13 +220,18 @@ class ProxySynth:
         Load sound tracks from the StorageEngine.
 
         Returns:
-            Dictionary with keys: 'impact', 'sliding', 'scraping', 'rolling', 'rolling_sound', 'sliding_sound', 'scraping_sound'
+            #Dictionary with keys: 'impact', 'sliding', 'scraping', 'rolling', 'rolling_sound', 'sliding_sound', 'scraping_sound'
+            Dictionary with keys: 'impact', 'rolling_sound', 'sliding_sound', 'scraping_sound'
             or None if no tracks found.
+            Rolling_sound, sliding_sound and scraping_sound audio-force tracks will be produce usable noise-enhancement synthesized sounds.
+            Rolling, sliding and scraping audio-force tracks will be discarded beacause do not produce usable synthesized sounds.
+            
         """
         config = self.entity_manager.get('config')
 
         tracks = {}
-        track_names = ['impact', 'sliding', 'scraping', 'rolling', 'rolling_sound', 'sliding_sound', 'scraping_sound']
+#        track_names = ['impact', 'sliding', 'scraping', 'rolling', 'rolling_sound', 'sliding_sound', 'scraping_sound']
+        track_names = ['impact', 'rolling_sound', 'sliding_sound', 'scraping_sound']
         
         for track_name in track_names:
             track_data = storage_engine.read(collection=config.system.collection, engine='physicsEngine', obj_idx=config_obj.idx, track_name=track_name)

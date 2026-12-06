@@ -102,7 +102,8 @@ class ProxyEngine:
         debug_print("Registering storage schema for proxy synth tracks...")
         config = self.entity_manager.get('config')
         absolute_sample_idx = (config.system.start_frame - 1) * config.system.sample_rate
-        track_names = ['impact', 'resonance', 'sliding', 'scraping', 'rolling']
+#        track_names = ['impact', 'resonance', 'sliding', 'scraping', 'rolling']
+        track_names = ['impact', 'resonance']
         if config.system.enable_noise_enhancement:
             track_names += ['sliding_sound', 'scraping_sound', 'rolling_sound']
 

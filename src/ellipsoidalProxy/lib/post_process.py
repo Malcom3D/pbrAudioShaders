@@ -78,9 +78,9 @@ from pbrAudioStorage import StorageEngine
 PROXY_TRACKS: List[str] = [
     "impact",
     "resonance",
-    "sliding",
-    "scraping",
-    "rolling",
+#    "sliding",
+#    "scraping",
+#    "rolling",
 ]
 
 # The three sound-coloured variants only exist when enable_noise_enhancement
@@ -122,24 +122,24 @@ _TRACK_PROFILE: Dict[str, Dict[str, Any]] = {
         "apply_force_eq": False,
         "eq_boost": 0.5,
     },
-    "sliding": {
-        "contact_types": (3,),              # SLIDING
-        "apply_contact_eq": True,
-        "apply_force_eq": True,
-               "eq_boost": 1.0,
-    },
-    "scraping": {
-        "contact_types": (2,),              # SCRAPING
-        "apply_contact_eq": True,
-        "apply_force_eq": True,
-        "eq_boost": 1.0,
-    },
-    "rolling": {
-        "contact_types": (4,),              # ROLLING
-        "apply_contact_eq": True,
-        "apply_force_eq": True,
-        "eq_boost": 1.0,
-    },
+#    "sliding": {
+#        "contact_types": (3,),              # SLIDING
+#        "apply_contact_eq": True,
+#        "apply_force_eq": True,
+#               "eq_boost": 1.0,
+#    },
+#    "scraping": {
+#        "contact_types": (2,),              # SCRAPING
+#        "apply_contact_eq": True,
+#        "apply_force_eq": True,
+#        "eq_boost": 1.0,
+#    },
+#    "rolling": {
+#        "contact_types": (4,),              # ROLLING
+#        "apply_contact_eq": True,
+#        "apply_force_eq": True,
+#        "eq_boost": 1.0,
+#    },
     "sliding_sound": {
         "contact_types": (3,),
         "apply_contact_eq": True,

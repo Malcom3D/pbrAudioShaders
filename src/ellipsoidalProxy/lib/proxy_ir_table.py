@@ -226,15 +226,7 @@ class ProxyIRTable:
             debug_print(f"Error parsing lib file {lib_file}: {e}")
             return None
 
-    def _build_toeplitz_ir_matrix(
-        self,
-        meshes: List[Any],
-        material_key: int,
-        proxy_type: int,
-        material_props: Dict[str, float],
-        size_steps: np.ndarray,
-        n_steps: int
-    ) -> Tuple[np.ndarray, int]:
+    def _build_toeplitz_ir_matrix(self,meshes: List[Any], material_key: int, proxy_type: int, material_props: Dict[str, float], size_steps: np.ndarray, n_steps: int) -> Tuple[np.ndarray, int]:
         """
         Build a Toeplitz impulse response matrix.
 
