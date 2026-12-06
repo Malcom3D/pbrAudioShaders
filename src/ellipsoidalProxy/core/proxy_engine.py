@@ -58,8 +58,8 @@ class ProxyEngine:
         fps_base = config.system.fps_base
         subframes = config.system.subframes
         sample_rate = config.system.sample_rate
-        sfps = ( fps / fps_base ) * subframes # subframes per seconds
-        self.total_samples = int(config.system.total_frames * sample_rate / sfps)
+        self.sfps = ( fps / fps_base ) * subframes # subframes per seconds
+        self.total_samples = int(config.system.total_frames * sample_rate / self.sfps)
 
         # Initialize Status
         self.status_dir = f"{config.system.cache_path}/status/{__class__.__name__}"
@@ -101,7 +101,7 @@ class ProxyEngine:
         """
         debug_print("Registering storage schema for proxy synth tracks...")
         config = self.entity_manager.get('config')
-        absolute_sample_idx = (config.system.start_frame - 1) * config.system.sample_rate
+        absolute_sample_idx = config.system.sample_rate * (config.system.start_frame - 1)/self.sfps
 #        track_names = ['impact', 'resonance', 'sliding', 'scraping', 'rolling']
         track_names = ['impact', 'resonance']
         if config.system.enable_noise_enhancement:

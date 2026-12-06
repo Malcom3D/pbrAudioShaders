@@ -89,8 +89,8 @@ class physicsEngine:
         fps_base = config.system.fps_base
         subframes = config.system.subframes
         sample_rate = config.system.sample_rate
-        sfps = ( fps / fps_base ) * subframes # subframes per seconds
-        self.total_samples = int(config.system.total_frames * sample_rate / sfps)
+        self.sfps = ( fps / fps_base ) * subframes # subframes per seconds
+        self.total_samples = int(config.system.total_frames * sample_rate / self.sfps)
 
         self._register_storage_schema()
 
@@ -132,7 +132,7 @@ class physicsEngine:
         debug_print("Registering storage schema for audio-force tracks...")
         config = self.entity_manager.get('config')
         track_names = ['non_collision', 'impact', 'sliding', 'scraping', 'rolling', 'coupling_strength']
-        absolute_sample_idx = (config.system.start_frame - 1) * config.system.sample_rate
+        absolute_sample_idx = config.system.sample_rate * (config.system.start_frame - 1)/self.sfps
         if config.system.enable_noise_enhancement:
             track_names += ['sliding_sound', 'scraping_sound', 'rolling_sound']
 
