@@ -109,7 +109,6 @@ class rigidBodyEngine:
         debug_print("Registering storage schema for modal synth tracks...")
         config = self.entity_manager.get('config')
         absolute_sample_idx = config.system.sample_rate * (config.system.start_frame - 1)/self.sfps
-        debug_print('absolute_sample_idx:', absolute_sample_idx)
         track_names = ['rigidbody', 'resonance']
         if config.system.enable_noise_enhancement:
             track_names += ['sliding', 'scraping', 'rolling']
