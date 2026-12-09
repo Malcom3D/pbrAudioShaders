@@ -72,13 +72,13 @@ class rigidBodyEngine:
 
         obj_static, obj_dyn, obj_pairs, obj_modal, obj_proxy_synth = ([] for _ in range(5))
         for config_obj in config.objects:
-            if not config_obj.static and not config_obj.idx in obj_dyn:
+            if not config_obj.static and not config_obj.idx in self.obj_dyn:
                 self.obj_dyn.append(config_obj.idx)
-            if config_obj.static and not config_obj.idx in obj_static:
+            if config_obj.static and not config_obj.idx in self.obj_static:
                 self.obj_static.append(config_obj.idx)
             if config_obj.proxy_type is False or config_obj.proxy_type in [3,4,5]:
                 self.obj_modal.append(config_obj.idx)
-            if config.system.enable_proxy_synth and config_obj.proxy_type in [0,1,2]:
+            if config.system.enable_proxy_synth and config_obj.proxy_type is not False and config_obj.proxy_type in [0,1,2]:
                 self.obj_proxy_synth.append(config_obj.idx)
         for i in range(len(config.objects)):
             for j in range(i + 1, len(config.objects)):
