@@ -370,7 +370,7 @@ class postProcess:
 
         # Only attempt to process the sound-tracks when the engine
         # actually materialized them.
-        if not getattr(config.system, "enable_noise_enhancement", False):
+        if not config.system.enable_noise_enhancement:
             self.tracks_to_process = [t for t in self.tracks_to_process if t not in PROXY_SOUND_TRACKS]
 
     # --------------------------------------------------------------

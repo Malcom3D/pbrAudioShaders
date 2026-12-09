@@ -137,7 +137,7 @@ class postProcess:
     # ------------------------------------------------------------------
     def process(self) -> Dict[int, Dict[str, Any]]:
         """
-        Walk every dynamic object, attach a chain to each of its tracks, and
+        Walk every rigidbody object, attach a chain to each of its tracks, and
         return a per-object report describing what was applied.
 
         Returns

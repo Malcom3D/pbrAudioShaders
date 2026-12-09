@@ -384,8 +384,9 @@ class postProcess:
         """
         results: Dict[str, int] = {}
         for obj in self.config.objects:
-            name = getattr(obj, "name", str(obj.idx))
-            results[name] = self.apply_for_object(obj_idx=obj.idx, obj_name=name)
+            if not obj.proxy_type in [0,1,2]:
+                name = obj.name
+                results[name] = self.apply_for_object(obj_idx=obj.idx, obj_name=name)
         return results
 
     def apply_for_object(self, obj_idx: int, obj_name: Optional[str] = None) -> int:
@@ -429,9 +430,7 @@ class postProcess:
         """Remove chains from an object's rigidBodyEngine tracks."""
         patched = 0
         for track_name in self.tracks_to_process:
-            if not self.storage_engine._signal_node_exists(
-                self.collection, self.engine_name, obj_idx, track_name
-            ):
+            if not self.storage_engine._signal_node_exists(self.collection, self.engine_name, obj_idx, track_name):
                 continue
             n = self.storage_engine.clear_chains(
                 collection=self.collection,
