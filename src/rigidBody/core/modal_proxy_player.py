@@ -175,9 +175,6 @@ class ModalProxyPlayer:
                 self.sample_counter.unregister_player(self.player_id)
                 debug_print(f"Player {self.player_id} finished processing")
 
-        # After the loop, write the final tracks to storage
-        self.save_synth_tracks(storage_engine)
-
     def _get_modal_t60(self, config_obj: Any) -> float:
         """
         Get the modal model T60 (reverberation time) for an object.
