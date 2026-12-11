@@ -126,7 +126,7 @@ class ModalProxyPlayer:
             coupling_buffers = [0 for _ in range(7)]
             coupling_force = [0 for _ in range(7)]
             for synth_type in range(7):
-                coupling_buffers[synth_type] = self.rigidbody_synth.connected_buffer.read_for_obj(self.obj_idx, synth_type)
+                coupling_buffers[synth_type] = self.connected_buffer.read_for_obj(self.obj_idx, synth_type)
 
             # Process events at current sample
             for event in self.score.events:
