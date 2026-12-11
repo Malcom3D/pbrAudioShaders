@@ -39,6 +39,7 @@ from ..core.mesh2modal import Mesh2Modal
 from ..core.modal_composer import ModalComposer
 from ..core.modal_luthier import ModalLuthier
 from ..core.modal_player import ModalPlayer
+from ..core.modal_proxy_player import ModalProxyPlayer
 from ..lib.sample_counter import SampleCounter
 from ..lib.connected_buffer import ConnectedBuffer
 
@@ -201,7 +202,8 @@ class rigidBodyEngine:
                 step_done = file.read().split()
 
         modal_dyn_idx = list(set(self.obj_dyn) - set(self.obj_proxy_synth))
-        if not len(modal_dyn_idx) == 0:
+        proxy_dyn_idx = list(set(self.obj_proxy_synth) - set(self.obj_static))
+        if not len(modal_dyn_idx) == 0 or not len(proxy_dyn_idx) == 0:
             self._connected_buffer()
             if '_modal_synth' not in step_done:
                 self._modal_synth()
@@ -255,8 +257,12 @@ class rigidBodyEngine:
 
     def _player_group(self, modal_group: List[int]):
         modal_static_idx = list(set(self.obj_static) - set(self.obj_proxy_synth))
+        proxy_dyn_idx = list(set(self.obj_proxy_synth) - set(self.obj_static))
         group_players = [ModalPlayer(self.entity_manager, obj_idx) for obj_idx in modal_group]
-        group_players += [ModalPlayer(self.entity_manager, obj_idx) for obj_idx in modal_static_idx]
+        if not len(modal_static_idx) == 0:
+            group_players += [ModalPlayer(self.entity_manager, obj_idx) for obj_idx in modal_static_idx]
+        if not len(proxy_dyn_idx) == 0:
+            group_players += [ModalProxyPlayer(self.entity_manager, obj_idx) for obj_idx in proxy_dyn_idx]
         tasks_player = [self.bake_player(group_player) for group_player in group_players]
         results_player = compute(*tasks_player)
 
@@ -281,7 +287,10 @@ class rigidBodyEngine:
 
     def _player(self):
         modal_obj_idx = list(set(self.obj_dyn + self.obj_static) - set(self.obj_proxy_synth))
+        proxy_dyn_idx = list(set(self.obj_proxy_synth) - set(self.obj_static))
         players = [ModalPlayer(self.entity_manager, obj_idx) for obj_idx in modal_obj_idx]
+        if not len(proxy_dyn_idx) == 0:
+            players += [ModalProxyPlayer(self.entity_manager, obj_idx) for obj_idx in proxy_dyn_idx]
         tasks_player = [self.bake_player(player) for player in players]
         results_player = compute(*tasks_player)
 

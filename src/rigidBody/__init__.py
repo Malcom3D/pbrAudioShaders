@@ -37,6 +37,7 @@ from .lib.resonance_synth import ResonanceSynth
 from .core.modal_composer import ModalComposer
 from .core.modal_luthier import ModalLuthier
 from .core.modal_player import ModalPlayer
+from .core.modal_proxy_player import ModalProxyPlayer
 from .lib.connected_buffer import ConnectedBuffer
 from .lib.sample_counter import SampleCounter
 from .lib.post_process import postProcess
@@ -48,6 +49,7 @@ __all__ = [
      'ModalComposer',
      'ModalLuthier',
      'ModalPlayer',
+     'ModalProxyPlayer',
      'ConnectedBuffer',
      'SampleCounter',
      'Mesh2Modal',

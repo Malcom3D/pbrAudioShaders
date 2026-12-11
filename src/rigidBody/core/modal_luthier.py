@@ -53,7 +53,7 @@ class ModalLuthier:
         obj_name = config_obj.name
         if config_obj.proxy_type is not False:
             if config_obj.proxy_type in [0,1,2] and config.system.enable_proxy_synth:
-                debug_print('ModalLuthier: ', obj_name, 'use small proxy synth')
+                debug_print(obj_name, 'use small proxy synth, skipping...')
                 return
             else:
                 obj_name = f"{config_obj.name}_proxy_{config_obj.proxy_type}"
