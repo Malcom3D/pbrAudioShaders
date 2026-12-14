@@ -135,6 +135,8 @@ class physicsEngine:
         absolute_sample_idx = config.system.sample_rate * (config.system.start_frame - 1)/self.sfps
         if config.system.enable_noise_enhancement:
             track_names += ['sliding_sound', 'scraping_sound', 'rolling_sound']
+        if config.system.enable_proxy_synth:
+            track_names += ['coupling_signal']
 
         # default_behaviors/kinds = [ collection, engine, object, track, signal ]
         default_behaviors = {

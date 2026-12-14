@@ -238,6 +238,7 @@ class ProxySynth:
             track_data = storage_engine.read(collection=config.system.collection, engine='physicsEngine', obj_idx=config_obj.idx, track_name=track_name)
             if track_name == 'coupling_signal':
                 coupling_signal = track_data.reshape(-1,)
+                debug_print(f"Loaded {track_name} track: {len(track_data.reshape(-1,))} samples")
                 continue
             if len(track_data) > 0:
                 tracks[track_name] = track_data.reshape(-1,)
@@ -348,8 +349,8 @@ class ProxySynth:
             debug_print(f'Processing {track_name} for {config_obj.name}: {excitation.shape}, non-zero: {np.count_nonzero(excitation)}')
 
             # Apply coupling signal
-            if track_name == 'impact':
-                excitation += coupling_signal
+            if track_name == 'impact' and np.all(coupling_signal):
+                excitation = coupling_signal
             
             # Trim or pad to total_samples
             if excitation.shape[0] < total_samples:
