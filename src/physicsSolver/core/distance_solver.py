@@ -547,9 +547,10 @@ class DistanceSolver:
                             closest_point1 = vertices1_idx[min_dist_idx]
                             closest_point2 = vertices2_idx[min_dist_idx]
                             method = 'HiRes'
-                        except:
+                        except Exception as e:
                             debug_print('##################################################################################################################################################################')
                             debug_print('HiRes method Error:', 'vertices1_idx', len(vertices1_idx), 'vertices2_idx', len(vertices2_idx), 'distances', len(distances), distances)
+                            debug_print(e)
                             debug_print('##################################################################################################################################################################')
                             pass
 
