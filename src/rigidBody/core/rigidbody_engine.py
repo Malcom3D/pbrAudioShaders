@@ -176,21 +176,40 @@ class rigidBodyEngine:
         self.progress = _update_status(f"{self.status_dir}", "/prebake", 45)
 
     def _composer(self):
+        # Purge per object final score track from previus execusion
+        score_tracks = self.entity_manager.get('score_tracks')
+        score_ids = list(score_tracks.keys())
+        for score_idx in score_ids:
+            if score_tracks[score_idx].is_final:
+                self.entity_manager.unregister('score_tracks', score_idx)
+        
         # Init per object final score track
         config = self.entity_manager.get('config')
         for config_obj in config.objects:
             score_track_final = ScoreTrack(obj_idx=config_obj.idx, obj_name=config_obj.name, is_final=True, total_samples=self.total_samples)
             _ = self.entity_manager.register('score_tracks', score_track_final)
 
-        collisions = self.entity_manager.get('collisions')
-        tasks_composer = [self.prebake_composer(obj_idx) for obj_idx in self.obj_dyn + self.obj_static]
-        num_workers = config.system.physical_core * 2
-        results_composer = compute(*tasks_composer, num_workers=num_workers)
-        self._save_data()
+        obj_ids = self.obj_dyn + self.obj_static
+        process_limit = min(config.system.process_limit, len(obj_ids)) - 1
+        tasks_composer = []
+        for obj_idx in obj_ids:
+            if process_limit > 0 and not obj_idx == obj_ids[-1]:
+                tasks_composer += [self.prebake_composer(obj_idx)]
+                process_limit -= 1
+            else:
+                tasks_composer += [self.prebake_composer(obj_idx)]
+                results_composer = compute(*tasks_composer)
+                tasks_composer = []
+                process_limit = min(config.system.process_limit, len(obj_ids)) - 1
+
+#        tasks_composer = [self.prebake_composer(obj_idx) for obj_idx in self.obj_dyn + self.obj_static]
+#        results_composer = compute(*tasks_composer)
+        self._save_data(is_score_track_final=True)
         self.progress = _update_status(f"{self.status_dir}", "/prebake", 90)
 
-    def _save_data(self):
-        self.entity_manager.dump(is_score_track_final=True)
+    def _save_data(self, is_score_track_final: bool = False):
+        self.entity_manager.dump(is_score_track_final=is_score_track_final)
+        self.entity_manager._hot.clear()
 #        self.progress = _update_status(f"{self.status_dir}", "/prebake", 99)
 
     def bake(self):
