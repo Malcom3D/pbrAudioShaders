@@ -221,20 +221,24 @@ class ProxySynth:
 
         Returns:
             #Dictionary with keys: 'impact', 'sliding', 'scraping', 'rolling', 'rolling_sound', 'sliding_sound', 'scraping_sound'
-            Dictionary with keys: 'impact', 'rolling_sound', 'sliding_sound', 'scraping_sound'
+            Dictionary with keys: 'impact', 'rolling_sound', 'sliding_sound', 'scraping_sound', 'coupling_signal'
             or None if no tracks found.
             Rolling_sound, sliding_sound and scraping_sound audio-force tracks will be produce usable noise-enhancement synthesized sounds.
             Rolling, sliding and scraping audio-force tracks will be discarded beacause do not produce usable synthesized sounds.
+            Coupling_signal audio-force track result from the interaction betwwen rigidBody and small proxy objects
             
         """
         config = self.entity_manager.get('config')
 
         tracks = {}
 #        track_names = ['impact', 'sliding', 'scraping', 'rolling', 'rolling_sound', 'sliding_sound', 'scraping_sound']
-        track_names = ['impact', 'rolling_sound', 'sliding_sound', 'scraping_sound']
+        track_names = ['impact', 'rolling_sound', 'sliding_sound', 'scraping_sound', 'coupling_signal']
         
         for track_name in track_names:
             track_data = storage_engine.read(collection=config.system.collection, engine='physicsEngine', obj_idx=config_obj.idx, track_name=track_name)
+            if track_name == 'coupling_signal':
+                coupling_signal = track_data.reshape(-1,)
+                continue
             if len(track_data) > 0:
                 tracks[track_name] = track_data.reshape(-1,)
                 debug_print(f"Loaded {track_name} track: {len(track_data.reshape(-1,))} samples")
@@ -242,7 +246,7 @@ class ProxySynth:
         if not tracks:
             return None
         
-        return tracks
+        return tracks, coupling_signal
 
     def save_synth_tracks(self, storage_engine: StorageEngine, config_obj: Any, tracks: Dict[str, np.ndarray]):
         """
@@ -328,7 +332,7 @@ class ProxySynth:
         debug_print(f'IR matrix shape: {ir_matrix.shape} for {config_obj.name}')
         
         # Load audio-force tracks
-        audio_tracks = self._load_sound_tracks(self.storage_engine, config_obj)
+        audio_tracks, coupling_signal = self._load_sound_tracks(self.storage_engine, config_obj)
         
         if audio_tracks is None:
             debug_print(f"No audio-force tracks found for {config_obj.name}")
@@ -342,6 +346,10 @@ class ProxySynth:
                 continue
             
             debug_print(f'Processing {track_name} for {config_obj.name}: {excitation.shape}, non-zero: {np.count_nonzero(excitation)}')
+
+            # Apply coupling signal
+            if track_name == 'impact':
+                excitation += coupling_signal
             
             # Trim or pad to total_samples
             if excitation.shape[0] < total_samples:

@@ -125,6 +125,7 @@ class ModalProxyPlayer:
             # init var for the current sample
             coupling_buffers = [0 for _ in range(7)]
             coupling_force = [0 for _ in range(7)]
+            self.coupling_signal = np.zeros(self.sample_counter.total_samples)
             for synth_type in range(7):
                 coupling_buffers[synth_type] = self.connected_buffer.read_for_obj(self.obj_idx, synth_type)
 
@@ -139,7 +140,7 @@ class ModalProxyPlayer:
                     if not input_force == 0:
                         if synth_type in [1,2,3,4]:
                             # ToDo: rewrite the audio forces for the small proxy object with coupling_buffers values (like int the input_signal)
-                            # input_signal = input_force + coupling_buffers[synth_type]
+                            self.coupling_signal[sample_idx] += input_force + coupling_buffers[synth_type]
                             coupling_force[synth_type] += coupling_data * input_force
 
                     if other_obj_idx is not None:
@@ -175,6 +176,9 @@ class ModalProxyPlayer:
                 self.sample_counter.unregister_player(self.player_id)
                 debug_print(f"Player {self.player_id} finished processing")
 
+        # After the loop, write the final tracks to storage
+        self.save_coupling_signal(storage_engine)
+
     def _get_modal_t60(self, config_obj: Any) -> float:
         """
         Get the modal model T60 (reverberation time) for an object.
@@ -203,3 +207,25 @@ class ModalProxyPlayer:
 
         # Return the maximum T60 (longest decay time)
         return float(np.max(t60s))
+
+    def save_coupling_signal(self, storage_engine: StorageEngine):
+        """
+        Save coupling_signal tracks to the StorageEngine for the small proxy object.
+        """
+        config = self.entity_manager.get('config')
+        sample_rate = int(config.system.sample_rate)
+
+        for conf_obj in config.objects:
+            if conf_obj.idx == self.obj_idx:
+                config_obj = conf_obj
+
+        tracks_to_save = {'coupling_signal': self.coupling_signal}
+
+        debug_print(f"Writing coupling_signal tracks for {config_obj.name} to storage...")
+        for track_name, track_data in tracks_to_save.items():
+            if not np.any(track_data):
+                debug_print(f"Track {track_name} for {config_obj.name} is empty, skipping.")
+                continue
+
+            storage_engine.write(collection=config.system.collection, engine='ProxyEngine', audio_data=track_data, obj_idx=self.obj_idx, track_name=track_name, sample_start=0, metadata={'format': 'RAW', 'sample_rate': sample_rate, 'subtype': 'FLOAT'})
+            debug_print(f"Successfully wrote synth tracks {track_name} for {config_obj.name} to storage.")
