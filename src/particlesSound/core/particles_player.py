@@ -92,7 +92,7 @@ class ParticlesPlayer:
         for obj_idx, count in max_concurrent.items():
             obj_config = next((o for o in config.objects if o.idx == obj_idx), None)
             if not obj_config: continue
-            lib_path = f"{config.system.cache_path}/dsp/{obj_config.name}.lib"
+            lib_path = f"{config.system.modal_path}/{obj_config.hash}.lib"
             if not os.path.exists(lib_path): continue
             
             convolver_pools[obj_idx] = [
@@ -139,7 +139,7 @@ class ParticlesPlayer:
                 
                 # Add to active convolvers
                 obj_config = next((o for o in config.objects if o.idx == obj_idx), None)
-                lib_path = f"{config.system.cache_path}/dsp/{obj_config.name}.lib"
+                lib_path = f"{config.system.modal_path}/{obj_config.hash}.lib"
                 # This is inefficient, should be cached
                 from pbrAudioCommon import _parse_lib
                 modal_data = _parse_lib(lib_path)

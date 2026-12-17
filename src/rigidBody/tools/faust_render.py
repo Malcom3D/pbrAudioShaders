@@ -33,15 +33,15 @@ class FaustRender:
         if not os.access(self.faust_render, os.X_OK):
             os.chmod(self.faust_render, stat.S_IXUSR)
 
-    def compute(self, dsp_file: str, output_file: str, duration: float = None):
+    def compute(self, modal_file: str, output_file: str, duration: float = None):
         """
         Input parameters
 
-        - dsp_file: file with Faust code
+        - modal_file: file with Faust code
         - output_file: RAW PCM FLOAT32 audio file
         """
         self.duration = duration if duration != None else self.duration
-        cmd = f"{self.faust_render} {dsp_file} {output_file} {self.duration}"
+        cmd = f"{self.faust_render} {modal_file} {output_file} {self.duration}"
         exit_code = os.system(cmd)
         if not exit_code == 0:
             debug_print('Error')

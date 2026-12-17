@@ -35,7 +35,7 @@ class ParticlesLuthier:
         config = self.entity_manager.get('config')
         set_debug(config.system.debug)
         set_debug_prefix(self.__class__.__name__)
-        self.dsp_path = f"{config.system.cache_path}/dsp"
+        self.modal_path = config.system.modal_path
 
     def compute(self, particles_obj_idx: int):
         """
@@ -62,7 +62,7 @@ class ParticlesLuthier:
                 debug_print(f"Config for object {obj_idx} not found, skipping.")
                 continue
             
-            lib_path = f"{self.dsp_path}/{obj_config.name}.lib"
+            lib_path = f"{self.modal_path}/{obj_config.hash}.lib"
             if not os.path.exists(lib_path):
                 debug_print(f"Modal lib for {obj_config.name} not found at {lib_path}, skipping.")
                 continue

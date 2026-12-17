@@ -189,10 +189,9 @@ class Modal4Proxy:
 
             if lib_content is not None:
                 # Save the .lib file
-                cache_path = self.config.system.cache_path
-                dsp_path = f"{cache_path}/dsp"
-                os.makedirs(dsp_path, exist_ok=True)
-                lib_file = f"{dsp_path}/{config_obj.name}_proxy_{proxy_type}.lib"
+                modal_path = self.config.system.modal_path
+                os.makedirs(modal_path, exist_ok=True)
+                lib_file = f"{modal_path}/{config_obj.hash}_proxy_{proxy_type}.lib"
                 with open(lib_file, 'w') as f:
                     f.write(lib_content)        
 
@@ -211,7 +210,7 @@ class Modal4Proxy:
                         'metadata': modal_params['metadata']
                     }
                     resonance_content = approx.to_faust_lib(modal_params=res_params, output_name=f"{config_obj.name}_proxy_{proxy_type}_resonance", min_freq=min_freq, max_freq=max_freq, t60_scale=1.0)
-                    resonance_file = f"{dsp_path}/{config_obj.name}_proxy_{proxy_type}_resonance.lib"
+                    resonance_file = f"{modal_path}/{config_obj.hash}_proxy_{proxy_type}_resonance.lib"
                     with open(resonance_file, 'w') as f:
                         f.write(resonance_content)
 
@@ -302,11 +301,10 @@ class Modal4Proxy:
         2. Adapt the modal model to the proxy's vertex count and shape
         3. Interpolate gains from original vertices to proxy vertices
         """
-        cache_path = self.config.system.cache_path
-        dsp_path = f"{cache_path}/dsp"
+        modal_path = self.config.system.modal_path
 
         # Check if mesh2faust already generated a .lib file for this object
-        lib_file = f"{dsp_path}/{config_obj.name}.lib"
+        lib_file = f"{modal_path}/{config_obj.hash}.lib"
 
         if os.path.exists(lib_file):
             # Parse the existing modal model
@@ -891,13 +889,12 @@ class Modal4Proxy:
 
         The file is saved to the DSP cache directory with a proxy suffix.
         """
-        cache_path = self.config.system.cache_path
-        dsp_path = f"{cache_path}/dsp"
-        os.makedirs(dsp_path, exist_ok=True)
+        modal_path = self.config.system.modal_path
+        os.makedirs(modal_path, exist_ok=True)
 
         # Output name with proxy suffix
-        output_name = f"{config_obj.name}_proxy_{proxy_type}"
-        lib_file = f"{dsp_path}/{output_name}.lib"
+        output_name = f"{config_obj.hash}_proxy_{proxy_type}"
+        lib_file = f"{modal_path}/{output_name}.lib"
 
         # Format frequencies
         freq_str = ", ".join([f"{f:.6f}" for f in frequencies])
@@ -953,7 +950,7 @@ class Modal4Proxy:
             
             resonance_content = _generate_lib(header=header, generator=generator, output_name=f"{output_name}_resonance", n_modes=resonance_modes, n_vertices=n_vertices, freq_str=resonance_freq_str, t60_str=resonance_t60_str, gain_waveform=resonance_gain_str)
 
-            resonance_file = f"{dsp_path}/{output_name}_resonance.lib"
+            resonance_file = f"{modal_path}/{output_name}_resonance.lib"
             with open(resonance_file, 'w') as f:
                 f.write(resonance_content)
 

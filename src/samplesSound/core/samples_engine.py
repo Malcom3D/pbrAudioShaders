@@ -49,10 +49,10 @@ class SamplesEngine:
         
         self.sample_rate = config.system.sample_rate
         self.cache_path = config.system.cache_path
-        self.dsp_path = f"{self.cache_path}/dsp"
+        self.modal_path = config.system.modal_path
         
         # Ensure output directory exists
-        os.makedirs(self.dsp_path, exist_ok=True)
+        os.makedirs(self.modal_path, exist_ok=True)
         
         # Initialize Sound2Modal
         self.sound2modal = Sound2Modal(entity_manager=self.entity_manager)
@@ -146,7 +146,7 @@ class SamplesEngine:
                 )
                 
                 # Generate and save Faust .lib file
-                lib_output = f"{self.dsp_path}/{config_obj.name}.lib"
+                lib_output = f"{self.modal_path}/{config_obj.hash}.lib"
                 self.sound2modal.save_to_file(
                     modal_params=modal_params,
                     output_path=lib_output,
@@ -200,7 +200,7 @@ class SamplesEngine:
         )
         
         # Save resonance model
-        lib_output = f"{self.dsp_path}/{config_obj.name}_resonance.lib"
+        lib_output = f"{self.modal_path}/{config_obj.hash}_resonance.lib"
         self.sound2modal.save_to_file(
             modal_params=resonance_params,
             output_path=lib_output,
@@ -262,7 +262,7 @@ class SamplesEngine:
             )
             
             # Generate and save Faust .lib file
-            lib_output = f"{self.dsp_path}/{config_obj.name}.lib"
+            lib_output = f"{self.modal_path}/{config_obj.hash}.lib"
             self.sound2modal.save_to_file(
                 modal_params=modal_params,
                 output_path=lib_output,

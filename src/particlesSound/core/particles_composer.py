@@ -36,7 +36,7 @@ class ParticlesComposer:
         config = self.entity_manager.get('config')
         set_debug(config.system.debug)
         set_debug_prefix(self.__class__.__name__)
-        self.dsp_path = f"{config.system.cache_path}/dsp"
+        self.modal_path = config.system.modal_path
 
     def compute(self, particles_obj_idx: int):
         """
@@ -80,7 +80,7 @@ class ParticlesComposer:
             obj_config = next((o for o in config.objects if o.idx == obj_idx), None)
             if not obj_config: continue
             
-            lib_path = f"{self.dsp_path}/{obj_config.name}.lib"
+            lib_path = f"{self.modal_path}/{obj_config.hash}.lib"
             if not os.path.exists(lib_path): continue
             
             modal_data = _parse_lib(lib_path)

@@ -199,14 +199,14 @@ class ProxyIRTable:
         Uses Modal4Proxy .lib files.
         """
         config = self.entity_manager.get('config')
-        dsp_path = f"{config.system.cache_path}/dsp"
+        modal_path = config.system.modal_path
 
         # Try proxy-specific lib file
-        lib_file = f"{dsp_path}/{mesh.name}_proxy_{proxy_type}.lib"
+        lib_file = f"{modal_path}/{mesh.hash}_proxy_{proxy_type}.lib"
 
         if not os.path.exists(lib_file):
             # Try fallback to original lib
-            lib_file = f"{dsp_path}/{mesh.name}.lib"
+            lib_file = f"{modal_path}/{mesh.hash}.lib"
 
         if os.path.exists(lib_file):
             return lib_file

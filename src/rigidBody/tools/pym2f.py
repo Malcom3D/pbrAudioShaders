@@ -53,13 +53,14 @@ class Pym2f:
         if not os.access(self.mesh2faust, os.X_OK):
             os.chmod(self.mesh2faust, stat.S_IXUSR)
         self.cache_path = f"{self.config.system.cache_path}"
+        self.modal_path = f"{self.config.system.modal_path}"
         os.makedirs(f"{self.cache_path}/obj", exist_ok=True)
-        os.makedirs(f"{self.cache_path}/dsp", exist_ok=True)
+        os.makedirs(f"{self.modal_path}", exist_ok=True)
         
         # Initialize fallback components
         self.approx2faust = Approx2Faust()
 
-    def compute(self, obj_idx: int, expos: List[int] = None) -> None:
+    def compute(self, obj_idx: int, expos: List[int] = None, n_modes: int = None) -> None:
         """
         Compute modal model with fallback mechanism.
         
@@ -91,24 +92,29 @@ class Pym2f:
                 minmode = config_obj.acoustic_shader.low_frequency
                 maxmode = config_obj.acoustic_shader.high_frequency
                 expos = expos if expos is not None else [n for n in range(vertices.shape[0])]
-                output_name = f"{config_obj.name}"
+                output_name = f"{config_obj.hash}"
 
-        # Try mesh2faust first
+        n_modes = n_modes or self.config.system.modal_modes
         success = False
         file_names = []
         
         for attempt in range(self.max_fallback_attempts + 1):
+            # Early exit if modal lib exist
+            success, file_names = self._try_modal_lib_exist(config_obj, n_modes)
+            if success:
+               break
+
             if attempt == 0:
                 # First attempt: use mesh2faust
                 debug_print(f"Pym2f: Attempting mesh2faust for {config_obj.name} (attempt {attempt})")
-                success, file_names = self._try_mesh2faust(config_obj, vertices, normals, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name)
+                success, file_names = self._try_mesh2faust(config_obj, vertices, normals, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, n_modes, output_name)
             elif attempt == 1:
                 try:
                     # Second attempt: use mesh2faust without min max modal frequency 
                     debug_print(f"Pym2f: Attempting mesh2faust for {config_obj.name} without min-max modal frequency limit (attempt {attempt})")
                     minmode = self.config.system.lowest_frequency
                     maxmode = self.config.system.higher_frequency
-                    success, file_names = self._try_mesh2faust(config_obj, vertices, normals, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name)
+                    success, file_names = self._try_mesh2faust(config_obj, vertices, normals, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, n_modes, output_name)
                 except:
                     success = False
             elif attempt == 2 and not config_obj.static:
@@ -120,7 +126,7 @@ class Pym2f:
                     rand_frame = np.random.randint(1,int(re.findall(r'\d+', filenames[-2])[-1]))
                     rand_vertices, rand_normals, rand_faces = _load_mesh(config_obj, rand_frame)
                     mesh_obj = _mesh_to_obj(rand_vertices, rand_normals, rand_faces, obj_file, config_obj.resonance)
-                    success, file_names = self._try_mesh2faust(config_obj, rand_vertices, rand_normals, rand_faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name)
+                    success, file_names = self._try_mesh2faust(config_obj, rand_vertices, rand_normals, rand_faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, n_modes, output_name)
                 except:
                     success = False
             elif attempt == 3 and not config_obj.static:
@@ -132,7 +138,7 @@ class Pym2f:
                     mesh_obj = _mesh_to_obj(rand_vertices, rand_normals, rand_faces, obj_file, config_obj.resonance)
                     minmode = self.config.system.lowest_frequency
                     maxmode = self.config.system.higher_frequency
-                    success, file_names = self._try_mesh2faust(config_obj, rand_vertices, rand_normals, rand_faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name)
+                    success, file_names = self._try_mesh2faust(config_obj, rand_vertices, rand_normals, rand_faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, n_modes, output_name)
                 except:
                     success = False
             else:
@@ -141,23 +147,22 @@ class Pym2f:
                     debug_print(f"Pym2f: Attempting Approx2Faust fallback for {config_obj.name} (attempt {attempt})")
                     minmode = config_obj.acoustic_shader.low_frequency
                     maxmode = config_obj.acoustic_shader.high_frequency
-                    success, file_names = self._try_fallback(config_obj, vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name)
+                    success, file_names = self._try_fallback(config_obj, vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, n_modes, output_name)
                     if not success:
                         debug_print(f"Pym2f: Attempting Approx2Faust fallback for {config_obj.name} without min-max modal frequency limit (attempt {attempt})")
                         minmode = self.config.system.lowest_frequency
                         maxmode = self.config.system.higher_frequency
-                        success, file_names = self._try_fallback(config_obj, vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name)
+                        success, file_names = self._try_fallback(config_obj, vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, n_modes, output_name)
                         if not success:
                             debug_print(f"Pym2f: Attempting Analytical Approximation fallback for {config_obj.name} (attempt {attempt})")
                             minmode = config_obj.acoustic_shader.low_frequency
                             maxmode = config_obj.acoustic_shader.high_frequency
-                            success, file_names = self._mid_fallback(config_obj, vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name)
+                            success, file_names = self._mid_fallback(config_obj, vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, n_modes, output_name)
                             if not success:
                                 debug_print(f"Pym2f: Attempting Stochastic Approximation modal model as end fallback for {config_obj.name} (attempt {attempt})")
                                 # End fallback to stochastic lib generation
                                 minmode = config_obj.acoustic_shader.low_frequency
                                 maxmode = config_obj.acoustic_shader.high_frequency
-                                n_modes = self.config.system.modal_modes
                                 success, file_names = self._end_fallback(output_name=output_name, minmode=minmode, maxmode=maxmode, n_vertex=vertices.shape[0], n_modes=n_modes, young_modulus=young_modulus, poisson_ratio=poisson_ratio, density=density, damping=damping, resonance=config_obj.resonance)
 
             if success:
@@ -169,7 +174,27 @@ class Pym2f:
         # Post-process generated files
         self._post_process_files(file_names, output_name, config_obj)
 
-    def _try_mesh2faust(self, config_obj, vertices, normals, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name) -> Tuple[bool, List[str]]:
+    def _try_modal_lib_exist(self, config_obj, n_modes):
+        """
+        Try to find modal model in modal_lib.
+
+        Returns:
+            (success, file_names)
+        """
+        filenames = [f for f in os.listdir(self.modal_path) if f.startswith(config_obj.hash)]
+        if not len(filenames) == 0:
+            return False, []
+        if f"{config_obj.hash}.lib" in filenames:
+            file_names = [f"{config_obj.hash}.lib"]
+            if config_obj.resonance:
+                if f"{config_obj.hash}_resonance.lib" in filenames:
+                    file_names += [f"{config_obj.hash}_resonance.lib"]
+                else:
+                    return False, []
+            return True, file_names
+        return False, []
+
+    def _try_mesh2faust(self, config_obj, vertices, normals, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, n_modes, output_name) -> Tuple[bool, List[str]]:
         """
         Try to generate modal model using mesh2faust.
         
@@ -193,7 +218,7 @@ class Pym2f:
             cmd += f"--expos {verts} "
 
         cmd += f"--showfreqs"
-        exit_code = os.system(f"{cmd} --name {output_name} --nsynthmodes {self.config.system.modal_modes} --infile {obj_file}")
+        exit_code = os.system(f"{cmd} --name {output_name} --nsynthmodes {n_modes} --infile {obj_file}")
         
         file_names = []
         if exit_code == 0:
@@ -222,16 +247,13 @@ class Pym2f:
         
         return False, []
 
-    def _try_fallback(self, config_obj, vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name) -> Tuple[bool, List[str]]:
+    def _try_fallback(self, config_obj, vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, n_modes, output_name) -> Tuple[bool, List[str]]:
         """
         Generate modal model using approximated voxel mesh geometry.
         
         Returns:
             (success, file_names)
         """
-        # Compute modal parameters
-        n_modes = self.config.system.modal_modes
-
         # Estimate voxel size from extents
         min_coords = np.min(vertices, axis=0)
         max_coords = np.max(vertices, axis=0)
@@ -308,15 +330,13 @@ class Pym2f:
         debug_print(f"Pym2f fallback: Successfully generated approximate modal model for {config_obj.name}")
         return True, file_names
 
-    def _mid_fallback(self, config_obj, vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name) -> Tuple[bool, List[str]]:
+    def _mid_fallback(self, config_obj, vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, n_modes, output_name) -> Tuple[bool, List[str]]:
         """ 
         Generate modal model using analytical approximations .
             
         Returns:
             (success, file_names)
         """
-        n_modes = self.config.system.modal_modes
-
         lib_content = _generate_physical_lib(vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name, n_modes)
         lib_file = f"{output_name}.lib"
         with open(lib_file, 'w') as f:
@@ -377,7 +397,7 @@ class Pym2f:
 
     def _validate_lib_file(self, lib_file: str) -> bool:
         """
-        Validate that a generated .lib file contains valid modal data.
+        Validate modal data in generated .lib file.
         
         Checks:
         - File exists and is non-empty
@@ -438,7 +458,7 @@ class Pym2f:
         else:
             freq_validated = True
 
-        # Check for reasonable frequency range
+        # Check for reasonable gains
         if len(modal_data['gains']) == 0:
             debug_print(f"Pym2f validation: {lib_file} has zero modal gains")
             gains_validated = False
@@ -473,7 +493,7 @@ class Pym2f:
                 file.write(data)
             
             # Move to cache directory
-            dest_path = f"{self.cache_path}/dsp/{file_name}"
+            dest_path = f"{self.modal_path}/{file_name}"
             shutil.move(file_name, dest_path)
             debug_print(f"Pym2f: Saved {file_name} to {dest_path}")
 

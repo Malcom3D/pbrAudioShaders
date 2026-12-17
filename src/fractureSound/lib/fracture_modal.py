@@ -49,8 +49,8 @@ class FractureModalModel:
         set_debug(config.system.debug)
         set_debug_prefix(self.__class__.__name__)
         
-        self.dsp_path = f"{config.system.cache_path}/dsp"
-        self.fracture_modal_path = f"{config.system.cache_path}/fracture_modal"
+        self.modal_path = config.system.modal_path
+        self.fracture_modal_path = f"{self.modal_path}/fracture_modal"
         os.makedirs(self.fracture_modal_path, exist_ok=True)
     
     def compute(self, event: FractureEvent, fragment_idx: int) -> Optional[Dict[str, np.ndarray]]:
@@ -91,14 +91,14 @@ class FractureModalModel:
             return None
         
         # Check if fracture modal already exists
-        lib_file = f"{self.fracture_modal_path}/{fragment_obj.name}_fracture.lib"
+        lib_file = f"{self.fracture_modal_path}/{fragment_obj.hash}_fracture.lib"
         if os.path.exists(lib_file):
             return _parse_lib(lib_file)
         
         # Load original modal model
-        original_lib = f"{self.dsp_path}/{fragment_obj.name}.lib"
+        original_lib = f"{self.modal_path}/{fragment_obj.hash}.lib"
         if fragment_obj.proxy_type is not False:
-            original_lib = f"{self.dsp_path}/{fragment_obj.name}_proxy_{fragment_obj.proxy_type}.lib"
+            original_lib = f"{self.modal_path}/{fragment_obj.hash}_proxy_{fragment_obj.proxy_type}.lib"
         
         if not os.path.exists(original_lib):
             debug_print(f"Original modal model not found for {fragment_obj.name}")

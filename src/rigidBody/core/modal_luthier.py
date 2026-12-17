@@ -38,7 +38,7 @@ class ModalLuthier:
         set_debug_prefix(self.__class__.__name__)
 
         self.connected_buffer = self.entity_manager.get('connected_buffer')
-        self.dsp_path = f"{config.system.cache_path}/dsp"
+        self.modal_path = config.system.modal_path
 
     def compute(self, obj_idx: int) -> None:
         config = self.entity_manager.get('config')
@@ -51,12 +51,13 @@ class ModalLuthier:
                 config_obj = conf_obj
 
         obj_name = config_obj.name
+        obj_hash = config_obj.hash
         if config_obj.proxy_type is not False:
             if config_obj.proxy_type in [0,1,2] and config.system.enable_proxy_synth:
                 debug_print(obj_name, 'use small proxy synth, skipping...')
                 return
             else:
-                obj_name = f"{config_obj.name}_proxy_{config_obj.proxy_type}"
+                obj_name = f"{obj_hash}_proxy_{config_obj.proxy_type}"
 
         modal_vertices = self.entity_manager.get('modal_vertices')
         vertex_list = np.array([])
@@ -68,18 +69,18 @@ class ModalLuthier:
                     connected_area = modal_vertices[idx].connected_area
 
         debug_print('ModalLuthier: init ', obj_name, 'RigidBodySynth')
-        rigidbody_synth = RigidBodySynth(entity_manager=self.entity_manager, obj_idx=obj_idx, modal_lib=f"{self.dsp_path}/{obj_name}.lib", vertex_list=vertex_list, sample_rate=sample_rate)
+        rigidbody_synth = RigidBodySynth(entity_manager=self.entity_manager, obj_idx=obj_idx, modal_lib=f"{self.modal_path}/{obj_hash}.lib", vertex_list=vertex_list, sample_rate=sample_rate)
         self.entity_manager.register('rigidbody_synth', rigidbody_synth)
         debug_print('ModalLuthier: ', obj_name, 'RigidBodySynth registered')
 
         debug_print('ModalLuthier: init ', obj_name, 'ResonanceSynth')
         if not connected_area == 0:
             contact_area_scale = connected_area * len(vertex_list)
-            resonance_synth = ResonanceSynth(entity_manager=self.entity_manager, obj_idx=obj_idx, modal_lib=f"{self.dsp_path}/{obj_name}.lib", sample_rate=sample_rate, contact_area_scale=contact_area_scale)
+            resonance_synth = ResonanceSynth(entity_manager=self.entity_manager, obj_idx=obj_idx, modal_lib=f"{self.modal_path}/{obj_hash}.lib", sample_rate=sample_rate, contact_area_scale=contact_area_scale)
             self.entity_manager.register('resonance_synth', resonance_synth)
             debug_print('ModalLuthier: ', obj_name, 'Connected ResonanceSynth registered')
         elif config_obj.resonance:
-            resonance_synth = ResonanceSynth(entity_manager=self.entity_manager, obj_idx=obj_idx, modal_lib=f"{self.dsp_path}/{obj_name}_resonance.lib", sample_rate=sample_rate)
+            resonance_synth = ResonanceSynth(entity_manager=self.entity_manager, obj_idx=obj_idx, modal_lib=f"{self.modal_path}/{obj_hash}_resonance.lib", sample_rate=sample_rate)
             self.entity_manager.register('resonance_synth', resonance_synth)
             debug_print('ModalLuthier: ', obj_name, 'ResonanceSynth registered')
 
