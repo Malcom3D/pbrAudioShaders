@@ -193,7 +193,7 @@ class ModalProxyPlayer:
         float : Maximum T60 value from the modal model (in seconds)
         """
         # Get the path to the .lib file
-        cache_path = self.entity_manager.get('config').system.modal_path
+        modal_path = self.entity_manager.get('config').system.modal_path
         lib_name = config_obj.hash
         if config_obj.proxy_type is not False:
             lib_name = f"{config_obj.hash}_proxy_{config_obj.proxy_type}"
