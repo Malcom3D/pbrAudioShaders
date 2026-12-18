@@ -21,7 +21,7 @@ import re
 import stat
 import numpy as np
 import shutil
-from typing import List, Tuple, Optional
+from typing import List, Tuple, Optional, Any
 from dataclasses import dataclass
 
 #from ..lib.approx2faust import Approx2Faust
@@ -163,7 +163,7 @@ class Pym2f:
                                 # End fallback to stochastic lib generation
                                 minmode = config_obj.acoustic_shader.low_frequency
                                 maxmode = config_obj.acoustic_shader.high_frequency
-                                success, file_names = self._end_fallback(output_name=output_name, minmode=minmode, maxmode=maxmode, n_vertex=vertices.shape[0], n_modes=n_modes, young_modulus=young_modulus, poisson_ratio=poisson_ratio, density=density, damping=damping, resonance=config_obj.resonance)
+                                success, file_names = self._end_fallback(config_obj=config_obj, output_name=output_name, minmode=minmode, maxmode=maxmode, n_vertex=vertices.shape[0], n_modes=n_modes, young_modulus=young_modulus, poisson_ratio=poisson_ratio, density=density, damping=damping, resonance=config_obj.resonance)
 
             if success:
                 break
@@ -279,7 +279,7 @@ class Pym2f:
         )
         
         # Generate Faust .lib file
-        lib_content = self.approx2faust.to_faust_lib(modal_params=modal_params, output_name=output_name, min_freq=minmode if minmode else 20.0, max_freq=maxmode if maxmode else 20000.0)
+        lib_content = self.approx2faust.to_faust_lib(obj_name=config_obj.name, modal_params=modal_params, output_name=output_name, min_freq=minmode if minmode else 20.0, max_freq=maxmode if maxmode else 20000.0)
 
         if lib_content is None:
             return False, []
@@ -293,7 +293,7 @@ class Pym2f:
         
         # Validate the generated file
         if not self._validate_lib_file(lib_file):
-            debug_print(f"Pym2f fallback: Generated lib file validation failed for {output_name}")
+            debug_print(f"Pym2f fallback: Generated lib file validation failed for {config_obj.name}")
             os.remove(lib_file)
             return False, []
         
@@ -315,6 +315,7 @@ class Pym2f:
             )
             
             resonance_content = self.approx2faust.to_faust_lib(
+                obj_name=config_obj.name,
                 modal_params=resonance_params,
                 output_name=f"{output_name}_resonance",
                 min_freq=minmode if minmode else 5.0,
@@ -337,7 +338,7 @@ class Pym2f:
         Returns:
             (success, file_names)
         """
-        lib_content = _generate_physical_lib(vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name, n_modes)
+        lib_content = _generate_physical_lib(config_obj.name, vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name, n_modes)
         lib_file = f"{output_name}.lib"
         with open(lib_file, 'w') as f:
             f.write(lib_content)
@@ -346,7 +347,7 @@ class Pym2f:
 
         # Validate the generated file
         if not self._validate_lib_file(lib_file):
-            debug_print(f"Pym2f MidFallback: Generated lib file validation failed for {output_name}")
+            debug_print(f"Pym2f MidFallback: Generated lib file validation failed for {config_obj.name}")
             os.remove(lib_file)
             return False, []
 
@@ -354,24 +355,24 @@ class Pym2f:
         if config_obj.resonance:
             n_modes = config_obj.resonance_modes
             resonance_file = f"{output_name}_resonance.lib"
-            resonance_content = _generate_physical_lib(vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name, n_modes)
+            resonance_content = _generate_physical_lib(config_obj.name, vertices, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, output_name, n_modes)
             with open(resonance_file, 'w') as f:
                 f.write(resonance_content)
 
             file_names.append(resonance_file)
 
-        debug_print(f"Pym2f MidFallback: Successfully generated analytical approximate modal model for {output_name}")
+        debug_print(f"Pym2f MidFallback: Successfully generated analytical approximate modal model for {config_obj.name}")
         return True, file_names
 
 
-    def _end_fallback(self, output_name: str, minmode: float, maxmode: float, n_vertex: int = None, n_modes: int = None, young_modulus: float = None, poisson_ratio: float = None, density: float = None, damping: float = None, resonance: bool = False) -> Tuple[bool, List[str]]:
+    def _end_fallback(self, config_obj: Any, output_name: str, minmode: float, maxmode: float, n_vertex: int = None, n_modes: int = None, young_modulus: float = None, poisson_ratio: float = None, density: float = None, damping: float = None, resonance: bool = False) -> Tuple[bool, List[str]]:
         """
         Generate modal model using stochastic approximations.
 
         Returns:
             (success, file_names)
         """
-        lib_content = _generate_stochastic_lib(output_name=output_name, min_freq=minmode, max_freq=maxmode, n_expos=n_vertex, n_modes=n_modes, young_modulus=young_modulus, poisson_ratio=poisson_ratio, density=density, damping=damping)
+        lib_content = _generate_stochastic_lib(obj_name=config_obj.name, output_name=output_name, min_freq=minmode, max_freq=maxmode, n_expos=n_vertex, n_modes=n_modes, young_modulus=young_modulus, poisson_ratio=poisson_ratio, density=density, damping=damping)
         lib_file = f"{output_name}.lib"
         with open(lib_file, 'w') as f:
             f.write(lib_content)
@@ -380,7 +381,7 @@ class Pym2f:
 
         # Validate the generated file
         if not self._validate_lib_file(lib_file):
-            debug_print(f"Pym2f EndFallback: Generated lib file validation failed for {output_name}")
+            debug_print(f"Pym2f EndFallback: Generated lib file validation failed for {config_obj.name}")
             os.remove(lib_file)
             return False, []
 
@@ -392,7 +393,7 @@ class Pym2f:
             
             file_names.append(resonance_file)
 
-        debug_print(f"Pym2f EndFallback: Successfully generated stochastic approximate modal model for {output_name}")
+        debug_print(f"Pym2f EndFallback: Successfully generated stochastic approximate modal model for {config_obj.name}")
         return True, file_names
 
     def _validate_lib_file(self, lib_file: str) -> bool:
