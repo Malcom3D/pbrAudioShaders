@@ -191,23 +191,23 @@ class Pym2f:
                 if config_obj.resonance:
                     if f"{config_obj.hash}_resonance.lib" in filenames:
                         if self._validate_lib_file(f"{config_obj.hash}_resonance.lib"):
-                            debug_print(f"Pym2f modal_lib search: modal and resonance file found for {config_obj.name}, skipping modal model generation.)
+                            debug_print(f"Pym2f modal_lib search: modal and resonance file found for {config_obj.name}, skipping modal model generation.")
                             file_names += [f"{config_obj.hash}_resonance.lib"]
                             return True, file_names
                         else:
                             return False, []
-                            debug_print(f"Pym2f modal_lib search: resonance file validation failed for {config_obj.name} resonance, attempting generation.)
+                            debug_print(f"Pym2f modal_lib search: resonance file validation failed for {config_obj.name} resonance, attempting generation.")
                     else:
-                        debug_print(f"Pym2f modal_lib search: resonance file not found for {config_obj.name}, attempting generation.)
+                        debug_print(f"Pym2f modal_lib search: resonance file not found for {config_obj.name}, attempting generation.")
                         return False, []
                 else:
-                    debug_print(f"Pym2f modal_lib search: modal file found for {config_obj.name}, skipping modal model generation.)
+                    debug_print(f"Pym2f modal_lib search: modal file found for {config_obj.name}, skipping modal model generation.")
                     return True, file_names
             else:
-                debug_print(f"Pym2f modal_lib search: modal file validation failed for {config_obj.name}, attempting generation.)
+                debug_print(f"Pym2f modal_lib search: modal file validation failed for {config_obj.name}, attempting generation.")
                 return False, []
         else:
-            debug_print(f"Pym2f modal_lib search: modal file not found for {config_obj.name}, attempting generation.)
+            debug_print(f"Pym2f modal_lib search: modal file not found for {config_obj.name}, attempting generation.")
             return False, []
 
     def _try_mesh2faust(self, config_obj, vertices, normals, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, n_modes, output_name) -> Tuple[bool, List[str]]:
