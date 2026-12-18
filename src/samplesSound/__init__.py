@@ -17,7 +17,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
-__version__ = "0.0.3"
+__version__ = "0.0.4"
 __author__ = "Malcom3D"
 __description__ = "Modal analysis and physical properties estimation from audio samples for physics-based sound synthesis"
 

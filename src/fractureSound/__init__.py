@@ -25,7 +25,7 @@ by K. van den Doel, P.G. Kry, and D.K. Pai
 https://www.cs.cornell.edu/projects/FractureSound/files/fractureSound_comp.pdf
 """
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 __author__ = "Malcom3D"
 __description__ = "Physically plausible fracture sound synthesis"
 
