@@ -99,9 +99,10 @@ class Pym2f:
         
         for attempt in range(self.max_fallback_attempts + 1):
             # Early exit if modal lib exist
+            debug_print(f"Pym2f: Searching modal_lib for {config_obj.name} modal model")
             success, file_names = self._try_modal_lib_exist(config_obj, n_modes)
             if success:
-               break
+                break
 
             if attempt == 0:
                 # First attempt: use mesh2faust
@@ -173,7 +174,7 @@ class Pym2f:
         # Post-process generated files
         self._post_process_files(file_names, output_name, config_obj)
 
-    def _try_modal_lib_exist(self, config_obj, n_modes):
+    def _try_modal_lib_exist(self, config_obj: Any, n_modes: int = None):
         """
         Try to find modal model in modal_lib.
 
@@ -181,17 +182,33 @@ class Pym2f:
             (success, file_names)
         """
         filenames = [f for f in os.listdir(self.modal_path) if f.startswith(config_obj.hash)]
-        if not len(filenames) == 0:
+        if len(filenames) == 0:
             return False, []
+
         if f"{config_obj.hash}.lib" in filenames:
-            file_names = [f"{config_obj.hash}.lib"]
-            if config_obj.resonance:
-                if f"{config_obj.hash}_resonance.lib" in filenames:
-                    file_names += [f"{config_obj.hash}_resonance.lib"]
+            if self._validate_lib_file(f"{config_obj.hash}.lib"):
+                file_names = [f"{config_obj.hash}.lib"]
+                if config_obj.resonance:
+                    if f"{config_obj.hash}_resonance.lib" in filenames:
+                        if self._validate_lib_file(f"{config_obj.hash}_resonance.lib"):
+                            debug_print(f"Pym2f modal_lib search: modal and resonance file found for {config_obj.name}, skipping modal model generation.)
+                            file_names += [f"{config_obj.hash}_resonance.lib"]
+                            return True, file_names
+                        else:
+                            return False, []
+                            debug_print(f"Pym2f modal_lib search: resonance file validation failed for {config_obj.name} resonance, attempting generation.)
+                    else:
+                        debug_print(f"Pym2f modal_lib search: resonance file not found for {config_obj.name}, attempting generation.)
+                        return False, []
                 else:
-                    return False, []
-            return True, file_names
-        return False, []
+                    debug_print(f"Pym2f modal_lib search: modal file found for {config_obj.name}, skipping modal model generation.)
+                    return True, file_names
+            else:
+                debug_print(f"Pym2f modal_lib search: modal file validation failed for {config_obj.name}, attempting generation.)
+                return False, []
+        else:
+            debug_print(f"Pym2f modal_lib search: modal file not found for {config_obj.name}, attempting generation.)
+            return False, []
 
     def _try_mesh2faust(self, config_obj, vertices, normals, faces, obj_file, young_modulus, poisson_ratio, density, damping, minmode, maxmode, expos, n_modes, output_name) -> Tuple[bool, List[str]]:
         """
