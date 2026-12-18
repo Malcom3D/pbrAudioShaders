@@ -20,7 +20,6 @@ import os, sys
 import re
 import stat
 import numpy as np
-import shutil
 from typing import List, Tuple, Optional, Any
 from dataclasses import dataclass
 
@@ -489,12 +488,13 @@ class Pym2f:
             
             # Remove import statements to avoid dependency issues
             data = data.replace('import(', '//import(')
+
+            # Replace object hash for object name
+            data = data.replace(config_obj.hash, config_obj.name)
             
-            with open(file_name, 'w') as file:
-                file.write(data)
-            
-            # Move to cache directory
             dest_path = f"{self.modal_path}/{file_name}"
-            shutil.move(file_name, dest_path)
+            with open(dest_path, 'w') as file:
+                file.write(data)
+
             debug_print(f"Pym2f: Saved {file_name} to {dest_path}")
 
