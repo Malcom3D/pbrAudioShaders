@@ -99,9 +99,11 @@ class Pym2f:
         
         for attempt in range(self.max_fallback_attempts + 1):
             # Early exit if modal lib exist
+            early_exit = False
             debug_print(f"Pym2f: Searching modal_lib for {config_obj.name} modal model")
             success, file_names = self._try_modal_lib_exist(config_obj, n_modes)
             if success:
+                early_exit = True
                 break
 
             if attempt == 0:
@@ -172,7 +174,8 @@ class Pym2f:
             raise RuntimeError(f"Pym2f: Failed to generate modal model for {config_obj.name} after {self.max_fallback_attempts + 1} attempts")
         
         # Post-process generated files
-        self._post_process_files(file_names, output_name, config_obj)
+        if not early_exit:
+            self._post_process_files(file_names, output_name, config_obj)
 
     def _try_modal_lib_exist(self, config_obj: Any, n_modes: int = None):
         """
