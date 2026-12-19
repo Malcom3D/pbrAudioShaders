@@ -532,5 +532,7 @@ class Pym2f:
             with open(dest_path, 'w') as file:
                 file.write(data)
 
+            os.remove(file_name)
+
             debug_print(f"Pym2f: Saved {file_name} to {dest_path}")
 
