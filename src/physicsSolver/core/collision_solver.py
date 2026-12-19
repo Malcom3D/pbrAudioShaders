@@ -138,6 +138,8 @@ class CollisionSolver:
         # Update modal vertices
         self._update_modal_vertices(obj1_idx, obj2_idx, vertex1_id_list, vertex2_id_list, trajectory1, trajectory2, mesh1_faces, mesh2_faces)
 
+        # ToDo: save score_vertex_ids1 and score_vertex_ids2 as collision_occlusion data, only for the sample_idx == collision frames with solved_frames
+
     def _standard_collision(self, cp1, cp2, collision_margin, contact_type, trajectory1, trajectory2, mesh1_faces, mesh2_faces, sample_idx):
         """Original collision detection for non-proxy meshes."""
         mesh1_vertices = trajectory1.get_vertices(sample_idx)

@@ -23,7 +23,6 @@ import numpy as np
 from typing import List, Tuple, Optional, Any
 from dataclasses import dataclass
 
-#from ..lib.approx2faust import Approx2Faust
 from pbrAudioCommon import Approx2Faust
 
 from pbrAudioCommon import EntityManager
@@ -59,7 +58,7 @@ class Pym2f:
         # Initialize fallback components
         self.approx2faust = Approx2Faust()
 
-    def compute(self, obj_idx: int, expos: List[int] = None, n_modes: int = None) -> None:
+    def compute(self, obj_idx: int, expos: List[int] = None, n_modes: int = 20) -> None:
         """
         Compute modal model with fallback mechanism.
         
