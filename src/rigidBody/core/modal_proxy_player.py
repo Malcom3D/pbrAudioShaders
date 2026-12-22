@@ -57,7 +57,8 @@ class ModalProxyPlayer:
         self.sts = get_shared_text_storage(root=shared_path)
 
         # read self.frames_at_sample_rate from the shared text storage
-        self.frames_at_sample_rate = self.sts.read('AcousticRender', "frames@sample_rate")
+        frames_at_sample_rate = self.sts.read('AcousticRender', "frames@sample_rate")
+        self.frames_at_sample_rate = frames_at_sample_rate['frames']
 
         fps = config.system.fps
         fps_base = config.system.fps_base

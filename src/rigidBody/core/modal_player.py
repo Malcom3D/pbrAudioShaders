@@ -55,7 +55,8 @@ class ModalPlayer:
         self.sts = get_shared_text_storage(root=shared_path)
 
         # read self.frames_at_sample_rate from the shared text storage
-        self.frames_at_sample_rate = self.sts.read('AcousticRender', "frames@sample_rate")
+        frames_at_sample_rate = self.sts.read('AcousticRender', "frames@sample_rate")
+        self.frames_at_sample_rate = frames_at_sample_rate['frames']
 
 #        self.score_path = f"{config.system.cache_path}/score"
 #        self.output_dir = f"{config.system.cache_path}/modal_player"
