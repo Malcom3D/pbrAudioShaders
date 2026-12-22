@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 from pbrAudioCommon import EntityManager
 from pbrAudioCommon import _parse_lib
 from pbrAudioCommon import debug_print, set_debug, set_debug_prefix
+from pbrAudioCommon import get_shared_text_storage
 
 from pbrAudioStorage import StorageEngine
 
@@ -44,9 +45,19 @@ class ModalProxyPlayer:
         config = self.entity_manager.get('config')
         set_debug(config.system.debug)
         set_debug_prefix(self.__class__.__name__)
+
         debug_print('ModalProxyPlayer init: ', self.obj_idx)
         debug_print('ModalProxyPlayer sample_counter: ', self.obj_idx)
+
+        # get the sample counter
         self.sample_counter = self.entity_manager.get('sample_counter')
+
+        # Initialize the Shared Text Storage
+        shared_path = config.storage.shared_storage.shared_path
+        self.sts = get_shared_text_storage(root=shared_path)
+
+        # read self.frames_at_sample_rate from the shared text storage
+        self.frames_at_sample_rate = self.sts.read('AcousticRender', "frames@sample_rate")
 
         fps = config.system.fps
         fps_base = config.system.fps_base
@@ -141,6 +152,9 @@ class ModalProxyPlayer:
                         if synth_type in [1,2,3,4]:
                             # ToDo: rewrite the audio forces for the small proxy object with coupling_buffers values (like int the input_signal)
                             self.coupling_signal[sample_idx] += input_force + coupling_buffers[synth_type]
+                            if sample_idx in self.frames_at_sample_rate and not self.coupling_signal[sample_idx] == 0.0:
+                                debug_print('occluded_vertices', sample_idx, len(vertex_ids))
+                                self.occluded_vertices[sample_idx] = self.occluded_vertices.get(sample_idx, []) + vertex_ids
                             coupling_force[synth_type] += coupling_data * input_force
 
                     if other_obj_idx is not None:
@@ -175,6 +189,9 @@ class ModalProxyPlayer:
             if sample_idx >= self.sample_counter.total_samples - 1:
                 self.sample_counter.unregister_player(self.player_id)
                 debug_print(f"Player {self.player_id} finished processing")
+
+        # After the loop, write the occluded vertices to the shared text storage
+        new_bytes = self.sts.write(config_obj.hash, "OccludedVertices", self.occluded_vertices)
 
         # After the loop, write the final tracks to storage
         self.save_coupling_signal(storage_engine)

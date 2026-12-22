@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 from pbrAudioCommon import EntityManager
 from pbrAudioCommon import _parse_lib
 from pbrAudioCommon import debug_print, set_debug, set_debug_prefix
+from pbrAudioCommon import get_shared_text_storage
 
 from pbrAudioStorage import StorageEngine
 
@@ -39,11 +40,23 @@ class ModalPlayer:
 
     def __post_init__(self):
         config = self.entity_manager.get('config')
+
         set_debug(config.system.debug)
         set_debug_prefix(self.__class__.__name__)
+
         debug_print('ModalPlayer init: ', self.obj_idx)
         debug_print('ModalPlayer sample_counter: ', self.obj_idx)
+
+        # get the sample counter
         self.sample_counter = self.entity_manager.get('sample_counter')
+
+        # Initialize the Shared Text Storage
+        shared_path = config.storage.shared_storage.shared_path
+        self.sts = get_shared_text_storage(root=shared_path)
+
+        # read self.frames_at_sample_rate from the shared text storage
+        self.frames_at_sample_rate = self.sts.read('AcousticRender', "frames@sample_rate")
+
 #        self.score_path = f"{config.system.cache_path}/score"
 #        self.output_dir = f"{config.system.cache_path}/modal_player"
 #        os.makedirs(self.output_dir, exist_ok=True)
@@ -64,7 +77,7 @@ class ModalPlayer:
         self.poll_interval = 0.001
         
 #        self.synth_track = np.zeros(self.sample_counter.total_samples)
-        self.rigidbody_vertices = {}
+        self.occluded_vertices = {}
         self.rigidbody_synth_track = np.zeros(self.sample_counter.total_samples)
         self.resonance_synth_track = np.zeros(self.sample_counter.total_samples)
         self.sliding_synth_track = np.zeros(self.sample_counter.total_samples)
@@ -170,6 +183,9 @@ class ModalPlayer:
                                 resonance_output += self.resonance_synth.process(synth_type, vertex_ids, input_force, contact_area, coupling_data)
                             input_signal = input_force + rigidbody_buffers[synth_type]
                             coupling_force[synth_type] += coupling_data * input_force
+                            if sample_idx in self.frames_at_sample_rate and not input_signal == 0.0:
+                                debug_print('occluded_vertices', sample_idx, len(vertex_ids))
+                                self.occluded_vertices[sample_idx] = self.occluded_vertices.get(sample_idx, []) + vertex_ids
                             rigidbody_output += self.rigidbody_synth.process(synth_type, vertex_ids, input_signal, contact_area, coupling_data)
 #                     t60_empty = 0
                     # Sound decay
@@ -180,6 +196,9 @@ class ModalPlayer:
 #                            if not value == 0:
                             if not rigidbody_buffers[event_type] == 0:
                                 input_signal = input_force + rigidbody_buffers[event_type]
+                                if sample_idx in self.frames_at_sample_rate and not input_signal == 0.0:
+                                    debug_print('occluded_vertices', sample_idx, len(vertex_ids))
+                                    self.occluded_vertices[sample_idx] = self.occluded_vertices.get(sample_idx, []) + vertex_ids
                                 rigidbody_output += self.rigidbody_synth.process(event_type, vertex_ids, input_signal, contact_area, coupling_data)
                                 if config_obj.resonance or isinstance(config_obj.connected, np.ndarray):
                                     value = self.resonance_synth.connected_buffer.objs_buffer[self.obj_idx][event_type]
@@ -200,6 +219,9 @@ class ModalPlayer:
 #                            if not value == 0:
                             if not rigidbody_buffers[event_type] == 0:
                                 input_signal = input_force + rigidbody_buffers[event_type]
+                                if sample_idx in self.frames_at_sample_rate and not input_signal == 0.0:
+                                    debug_print('occluded_vertices', sample_idx, len(vertex_ids))
+                                    self.occluded_vertices[sample_idx] = self.occluded_vertices.get(sample_idx, []) + vertex_ids
                                 rigidbody_output += self.rigidbody_synth.process(event_type, vertex_ids, input_signal, contact_area, coupling_data)
                                 if config_obj.resonance or isinstance(config_obj.connected, np.ndarray):
                                     value = self.resonance_synth.connected_buffer.objs_buffer[self.obj_idx][event_type]
@@ -245,6 +267,9 @@ class ModalPlayer:
             if sample_idx >= self.sample_counter.total_samples - 1:
                 self.sample_counter.unregister_player(self.player_id)
                 debug_print(f"Player {self.player_id} finished processing")
+
+        # After the loop, write the occluded vertices to the shared text storage
+        new_bytes = self.sts.write(config_obj.hash, "OccludedVertices", self.occluded_vertices)
 
         # After the loop, write the final tracks to storage
         self.save_synth_tracks(storage_engine)

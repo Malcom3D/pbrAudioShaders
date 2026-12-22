@@ -30,6 +30,7 @@ dask_config.set({'num_workers': 1024, 'optimization.fuse.active': True, 'optimiz
 from pbrAudioCommon import EntityManager, ScoreTrack, ForceDataSequence, ModalVertices, CollisionData, TrajectoryData
 from pbrAudioCommon import _update_status
 from pbrAudioCommon import debug_print, set_debug, set_debug_prefix
+from pbrAudioCommon import get_shared_text_storage
 
 from pbrAudioStorage import StorageEngine
 
@@ -40,7 +41,6 @@ from ..core.modal_composer import ModalComposer
 from ..core.modal_luthier import ModalLuthier
 from ..core.modal_player import ModalPlayer
 from ..core.modal_proxy_player import ModalProxyPlayer
-from ..core.shared_data_uploader import SharedDataUploader
 from ..lib.sample_counter import SampleCounter
 from ..lib.connected_buffer import ConnectedBuffer
 
@@ -164,8 +164,8 @@ class rigidBodyEngine:
             if '_composer' not in step_done:
                 self._composer()
 
-        if '_sdu' not in step_done:
-            self._sdu()
+        if '_all_frames' not in step_done:
+            self._all_frames()
 
     def _modal(self):
         tasks_modal = [self.prebake_modal(obj_idx) for obj_idx in self.obj_modal]
@@ -216,10 +216,24 @@ class rigidBodyEngine:
         self.entity_manager._hot.clear()
 #        self.progress = _update_status(f"{self.status_dir}", "/prebake", 99)
 
-    def _sdu(self):
-        # Upload shared data to SharedTextStorage
-        tasks_sdu = [self.bake_sdu(obj_idx) for obj_idx in self.obj_dyn + self.obj_static]
-        results_sdu = compute(*tasks_sdu)
+    def _all_frames(self):
+        # Write to the SharedTextStorage the list of all frame and inter-frames @sample_rate
+        config = self.entity_manager.get('config')
+
+        # Initialize the Shared Text Storage
+        shared_path = config.storage.shared_storage.shared_path
+        sts = get_shared_text_storage(root=shared_path)
+
+        # Get list of all frame and interframe @sample_rate
+        trajectories = self.entity_manager.get('trajectories')
+        frames = np.array([])
+        for t_idx in trajectories.keys():
+            self.frames = np.unique(np.sort(np.concatenate((trajectories[t_idx].get_x(), frames))))
+
+        # write the list of all frame and inter-frame @ sample_rate for the acoustic render engine
+        new_bytes = sts.write('AcousticRender', "frames@sample_rate", {'frames': self.frames.tolist()})
+
+        del trajectories
         self.progress = _update_status(f"{self.status_dir}", "/bake", 5)
 
     def bake(self):
@@ -378,11 +392,6 @@ class rigidBodyEngine:
     @delayed
     def save_modal_vertices(self, modal_vertices: Any, filename: str):
         modal_vertices.save(f"{self.modalvertices_dir}/{filename}")
-
-    @delayed
-    def bake_sdu(self, obj_idx: int):
-        sdu = SharedDataUploader(self.entity_manager)
-        sdu.occluded_vertices(obj_idx)
 
     @delayed
     def bake_luthier(self, obj_idx: int):
