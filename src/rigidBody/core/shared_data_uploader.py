@@ -64,8 +64,8 @@ class SharedDataUploader:
         for event in score_track.events:
             for frame_idx in self.frames:
                 frame_idx = int(frame_idx)
-                debug_print('event.get_event_at_sample', 'frame_idx', frame_idx, 'obj_hash', obj_hash)
-                event_type, occluded_vertex, _, _, _, _ = event.get_event_at_sample(frame_idx)
+                event_type, occluded_vertex, input_force, _, _, _ = event.get_event_at_sample(frame_idx)
+                debug_print('event.get_event_at_sample', 'frame_idx', frame_idx, 'event_type', event_type, 'input_force', input_force)
                 if event_type in [1,2,3,4]:
                     if frame_idx in occluded_vertices.keys():
                         occluded_vertices[frame_idx] += occluded_vertex
