@@ -76,9 +76,9 @@ class ModalComposer:
                 debug_print('coupling_strength', coupling_strength.shape, np.count_nonzero(coupling_strength))
 
         # configure blosc2 compression
-        if config.storage.blosc2_codec == "LZ4":
-            cparams = blosc2.CParams(codec=blosc2.Codec.LZ4, clevel=config.storage.blosc2_clevel, nthreads=config.storage.blosc2_cparams_threads)
-        dparams = blosc2.DParams(nthreads=config.storage.blosc2_dparams_threads)
+        if config.storage.audio_storage.blosc2_codec == "LZ4":
+            cparams = blosc2.CParams(codec=blosc2.Codec.LZ4, clevel=config.storage.audio_storage.blosc2_clevel, nthreads=config.storage.audio_storage.blosc2_cparams_threads)
+        dparams = blosc2.DParams(nthreads=config.storage.audio_storage.blosc2_dparams_threads)
 
         debug_print(f'Score compositing for {config_obj.name} started...')
         for event_track in score_track.events:

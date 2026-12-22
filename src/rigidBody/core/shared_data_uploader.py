@@ -42,8 +42,8 @@ class SharedDataUploader:
             self.frames = np.unique(np.sort(np.concatenate((trajectories[t_idx].get_x(), frames))))
 
         # Initialize the Shared Text Storage
-        share_path = config.system.share_path
-        self.sts = get_shared_text_storage(root=share_path)
+        shared_path = config.storage.shared_storage.shared_path
+        self.sts = get_shared_text_storage(root=shared_path)
 
     def occluded_vertices(self, obj_idx = int):
         # Get per-object occluded verices list
