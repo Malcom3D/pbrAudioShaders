@@ -40,6 +40,7 @@ from ..core.modal_composer import ModalComposer
 from ..core.modal_luthier import ModalLuthier
 from ..core.modal_player import ModalPlayer
 from ..core.modal_proxy_player import ModalProxyPlayer
+from ..core.shared_data_uploader import SharedDataUploader
 from ..lib.sample_counter import SampleCounter
 from ..lib.connected_buffer import ConnectedBuffer
 
@@ -163,6 +164,9 @@ class rigidBodyEngine:
             if '_composer' not in step_done:
                 self._composer()
 
+        if '_sdu' not in step_done:
+            self._sdu()
+
     def _modal(self):
         tasks_modal = [self.prebake_modal(obj_idx) for obj_idx in self.obj_modal]
         results_modal = compute(*tasks_modal)
@@ -212,6 +216,12 @@ class rigidBodyEngine:
         self.entity_manager._hot.clear()
 #        self.progress = _update_status(f"{self.status_dir}", "/prebake", 99)
 
+    def _sdu(self):
+        # Upload shared data to SharedTextStorage
+        tasks_sdu = [self.bake_sdu(obj_idx) for obj_idx in self.obj_dyn + self.obj_static]
+        results_sdu = compute(*tasks_sdu)
+        self.progress = _update_status(f"{self.status_dir}", "/bake", 5)
+
     def bake(self):
         config = self.entity_manager.get('config')
 
@@ -219,9 +229,6 @@ class rigidBodyEngine:
         if os.path.exists(f"{self.status_dir}/step_done"):
             with open(f"{self.status_dir}/step_done", 'r') as file:
                 step_done = file.read().split()
-
-        if '_sdu' not in step_done:
-            self._sdu()
 
         modal_dyn_idx = list(set(self.obj_dyn) - set(self.obj_proxy_synth))
         proxy_dyn_idx = list(set(self.obj_proxy_synth) - set(self.obj_static))
@@ -235,13 +242,6 @@ class rigidBodyEngine:
         if config.system.enable_synth_postprocess:
             if '_post_process' not in step_done:
                 self._post_process()
-
-    def _sdu(self):
-        # Upload shared data to SharedTextStorage
-        config = self.entity_manager.get('config')
-        tasks_sdu = [self.bake_sdu(obj_idx) for obj_idx in config.objects]
-        results_sdu = compute(*tasks_sdu)
-        self.progress = _update_status(f"{self.status_dir}", "/bake", 5)
 
     def _modal_synth(self):
         modal_dyn_idx = list(set(self.obj_dyn) - set(self.obj_proxy_synth))
@@ -380,7 +380,7 @@ class rigidBodyEngine:
         modal_vertices.save(f"{self.modalvertices_dir}/{filename}")
 
     @delayed
-    def bake_luthier(self, obj_idx: int):
+    def bake_sdu(self, obj_idx: int):
         sdu = SharedDataUploader(self.entity_manager)
         sdu.occluded_vertices(obj_idx)
 

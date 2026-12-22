@@ -42,8 +42,8 @@ class SharedDataUploader:
             self.frames = np.unique(np.sort(np.concatenate((trajectories[t_idx].get_x(), frames))))
 
         # Initialize the Shared Text Storage
-        cache_path = config.system.cache_path
-        self.sts = get_shared_text_storage(cache_path=cache_path)
+        share_path = config.system.share_path
+        self.sts = get_shared_text_storage(root=share_path)
 
     def occluded_vertices(self, obj_idx = int):
         # Get per-object occluded verices list
@@ -56,12 +56,15 @@ class SharedDataUploader:
         task_list = []
         for idx in score_tracks.keys():
             if score_tracks[idx].obj_idx == obj_idx and score_tracks[idx].is_final:
-                self._collect_occluded_vertices_for_object(self, conf_obj.hash, score_tracks[idx])
+                debug_print('_collect_occluded_vertices_for_object', 'obj_idx', obj_idx, 'conf_obj.hash', conf_obj.hash)
+                self._collect_occluded_vertices_for_object(conf_obj.hash, score_tracks[idx])
 
     def _collect_occluded_vertices_for_object(self, obj_hash, score_track):
         occluded_vertices = {}
         for event in score_track.events:
             for frame_idx in self.frames:
+                frame_idx = int(frame_idx)
+                debug_print('event.get_event_at_sample', 'frame_idx', frame_idx, 'obj_hash', obj_hash)
                 event_type, occluded_vertex, _, _, _, _ = event.get_event_at_sample(frame_idx)
                 if event_type in [1,2,3,4]:
                     if frame_idx in occluded_vertices.keys():
