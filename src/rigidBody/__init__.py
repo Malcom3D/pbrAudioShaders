@@ -35,6 +35,7 @@ from .lib.modal_bank import ModalBank
 from .lib.resonance_synth import ResonanceSynth
 
 from .core.modal_composer import ModalComposer
+from .core.shared_data_uploader import SharedDataUploader
 from .core.modal_luthier import ModalLuthier
 from .core.modal_player import ModalPlayer
 from .core.modal_proxy_player import ModalProxyPlayer
@@ -47,6 +48,7 @@ __all__ = [
      'FaustRender',
      'rigidBodyEngine',
      'ModalComposer',
+     'SharedDataUploader',
      'ModalLuthier',
      'ModalPlayer',
      'ModalProxyPlayer',

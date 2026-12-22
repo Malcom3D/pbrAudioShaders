@@ -220,6 +220,9 @@ class rigidBodyEngine:
             with open(f"{self.status_dir}/step_done", 'r') as file:
                 step_done = file.read().split()
 
+        if '_sdu' not in step_done:
+            self._sdu()
+
         modal_dyn_idx = list(set(self.obj_dyn) - set(self.obj_proxy_synth))
         proxy_dyn_idx = list(set(self.obj_proxy_synth) - set(self.obj_static))
         if not len(modal_dyn_idx) == 0 or not len(proxy_dyn_idx) == 0:
@@ -232,6 +235,13 @@ class rigidBodyEngine:
         if config.system.enable_synth_postprocess:
             if '_post_process' not in step_done:
                 self._post_process()
+
+    def _sdu(self):
+        # Upload shared data to SharedTextStorage
+        config = self.entity_manager.get('config')
+        tasks_sdu = [self.bake_sdu(obj_idx) for obj_idx in config.objects]
+        results_sdu = compute(*tasks_sdu)
+        self.progress = _update_status(f"{self.status_dir}", "/bake", 5)
 
     def _modal_synth(self):
         modal_dyn_idx = list(set(self.obj_dyn) - set(self.obj_proxy_synth))
@@ -368,6 +378,11 @@ class rigidBodyEngine:
     @delayed
     def save_modal_vertices(self, modal_vertices: Any, filename: str):
         modal_vertices.save(f"{self.modalvertices_dir}/{filename}")
+
+    @delayed
+    def bake_luthier(self, obj_idx: int):
+        sdu = SharedDataUploader(self.entity_manager)
+        sdu.occluded_vertices(obj_idx)
 
     @delayed
     def bake_luthier(self, obj_idx: int):
