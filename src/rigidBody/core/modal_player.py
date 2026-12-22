@@ -138,7 +138,7 @@ class ModalPlayer:
         if config.system.enable_noise_enhancement:
 #            self.sliding_sound, self.scraping_sound, self.rolling_sound = self._load_sound_tracks(sound_path, config_obj.name)
             self.sliding_sound, self.scraping_sound, self.rolling_sound = self._load_sound_tracks(storage_engine=storage_engine, config_obj=config_obj)
-            debug_print('self.sliding_sound', self.sliding_sound.shape, np.count_nonzero(self.sliding_sound), 'self.scraping_sound', self.scraping_sound.shape, np.count_nonzero(self.scraping_sound), 'self.rolling_sound', self.rolling_sound.shape, np.count_nonzero(self.rolling_sound))
+#            debug_print('self.sliding_sound', self.sliding_sound.shape, np.count_nonzero(self.sliding_sound), 'self.scraping_sound', self.scraping_sound.shape, np.count_nonzero(self.scraping_sound), 'self.rolling_sound', self.rolling_sound.shape, np.count_nonzero(self.rolling_sound))
 
         coupling_strength = []
         if isinstance(config_obj.connected, np.ndarray):
@@ -184,10 +184,10 @@ class ModalPlayer:
                                 resonance_output += self.resonance_synth.process(synth_type, vertex_ids, input_force, contact_area, coupling_data)
                             input_signal = input_force + rigidbody_buffers[synth_type]
                             coupling_force[synth_type] += coupling_data * input_force
-                            debug_print('sample_idx', sample_idx, 'in self.frames_at_sample_rate and not input_signal', input_signal, '== 0.0:')
+#                            debug_print('sample_idx', sample_idx, 'in self.frames_at_sample_rate and not input_signal', input_signal, '== 0.0:')
                             if sample_idx in self.frames_at_sample_rate and not input_signal == 0.0:
-                                debug_print('occluded_vertices', sample_idx, len(vertex_ids))
-                                self.occluded_vertices[sample_idx] = self.occluded_vertices.get(sample_idx, []) + vertex_ids
+#                                debug_print('occluded_vertices', sample_idx, len(vertex_ids))
+                                self.occluded_vertices[sample_idx] = list(dict.fromkeys(self.occluded_vertices.get(sample_idx, []) + vertex_ids))
                             rigidbody_output += self.rigidbody_synth.process(synth_type, vertex_ids, input_signal, contact_area, coupling_data)
 #                     t60_empty = 0
                     # Sound decay
