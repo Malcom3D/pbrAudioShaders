@@ -153,6 +153,7 @@ class ModalProxyPlayer:
                         if synth_type in [1,2,3,4]:
                             # ToDo: rewrite the audio forces for the small proxy object with coupling_buffers values (like int the input_signal)
                             self.coupling_signal[sample_idx] += input_force + coupling_buffers[synth_type]
+                            debug_print('sample_idx', sample_idx, 'in self.frames_at_sample_rate and not self.coupling_signal[sample_idx] ', self.coupling_signal[sample_idx], '== 0.0:')
                             if sample_idx in self.frames_at_sample_rate and not self.coupling_signal[sample_idx] == 0.0:
                                 debug_print('occluded_vertices', sample_idx, len(vertex_ids))
                                 self.occluded_vertices[sample_idx] = self.occluded_vertices.get(sample_idx, []) + vertex_ids
