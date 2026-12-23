@@ -53,10 +53,10 @@ from ..lib.post_process import postProcess
 @dataclass
 class physicsEngine:
     entity_manager: EntityManager
+    storage_engine: StorageEngine = None
     obj_dyn: List[int] = field(default_factory=list)
     obj_static: List[int] = field(default_factory=list)
     obj_pairs: List[int] = field(default_factory=list)
-    storage_engine: StorageEngine = None
 
     def __post_init__(self):
         config = self.entity_manager.get('config')

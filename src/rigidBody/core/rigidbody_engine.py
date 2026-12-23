@@ -47,12 +47,12 @@ from ..lib.connected_buffer import ConnectedBuffer
 @dataclass
 class rigidBodyEngine:
     entity_manager: EntityManager
+    storage_engine: StorageEngine = None
     obj_dyn: List[int] = field(default_factory=list)
     obj_static: List[int] = field(default_factory=list)
     obj_pairs: List[int] = field(default_factory=list)
     obj_modal: List[int] = field(default_factory=list)
     obj_proxy_synth: List[int] = field(default_factory=list)
-    storage_engine: StorageEngine = None
     total_samples: int = 1
 
     def __post_init__(self):
