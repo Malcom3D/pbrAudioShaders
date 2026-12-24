@@ -74,6 +74,8 @@ class ModalProxyPlayer:
         # Set polling and timeout for synchronization mechanism
         self.timeout = 600
         self.poll_interval = 0.001
+
+        self.occluded_vertices = {}
         
         for conf_obj in config.objects:
             if conf_obj.idx == self.obj_idx:
