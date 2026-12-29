@@ -387,7 +387,7 @@ class postProcess:
         """
         results: Dict[str, int] = {}
         for obj in self.config.objects:
-            if not obj.proxy_type in [0,1,2]:
+            if obj.proxy_type is False or obj.proxy_type in [3,4,5]:
                 name = obj.name
                 debug_print('apply: processing:', name)
                 results[name] = self.apply_for_object(obj_idx=obj.idx, obj_name=name)
