@@ -645,6 +645,7 @@ class ForceSynth:
             angular_velocities[s_idx] = np.linalg.norm(trajectory.get_angular_velocity(current_idx))
             contact_velocity[s_idx] = np.linalg.norm(force.get_relative_velocity(current_idx))
             coupling_strength[current_idx] = force.get_coupling_strength(current_idx)
+#            coupling_strength[s_idx] = force.get_coupling_strength(current_idx)
 
         # Time array
         t = np.arange(n_samples) / sample_rate
