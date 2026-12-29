@@ -368,6 +368,7 @@ class rigidBodyEngine:
     def _post_process(self):
         if not len(self.obj_modal) == 0:
             from ..lib.post_process import postProcess
+            debug_print('Apply RigidBodySynth postProcess...')
 
             sp = postProcess(self.entity_manager, storage_engine=self.storage_engine)
             sp.apply()

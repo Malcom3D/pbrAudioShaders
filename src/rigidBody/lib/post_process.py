@@ -106,9 +106,12 @@ DEFAULT_TRACK_RMS: Dict[str, float] = {
 DEFAULT_FORCE_TRACK_MAP: Dict[str, str] = {
     "rigidbody":  "impact",
     "resonance":  "impact",
-    "sliding":    "sliding",
-    "scraping":   "scraping",
-    "rolling":    "rolling",
+#    "sliding":    "sliding",
+#    "scraping":   "scraping",
+#    "rolling":    "rolling",
+    "sliding":    "sliding_sound",
+    "scraping":   "scraping_sound",
+    "rolling":    "rolling_sound",
 }
 
 # ---------------------------------------------------------------------------
@@ -386,6 +389,7 @@ class postProcess:
         for obj in self.config.objects:
             if not obj.proxy_type in [0,1,2]:
                 name = obj.name
+                debug_print('apply: processing:', name)
                 results[name] = self.apply_for_object(obj_idx=obj.idx, obj_name=name)
         return results
 
@@ -534,10 +538,9 @@ class postProcess:
             debug_print(f"set_chains failed for {self.collection}/{self.engine_name}/{obj_idx}/{track_name}: {e}")
             return 0
 
+        debug_print('_write_chain_to_storage', 'updated', updated)
         if updated <= 1:
-            signals = self.storage_engine.list_signals(
-                self.collection, self.engine_name, obj_idx, track_name
-            )
+            signals = self.storage_engine.list_signals(self.collection, self.engine_name, obj_idx, track_name)
             if not signals and updated == 1:
                 debug_print(f"chain written on rigidBody {track_name} (no signals present)")
         else:
