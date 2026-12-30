@@ -667,6 +667,7 @@ class ForceSynth:
 
         # Scale by ovality: more irregular = more pulses per revolution
         pulse_rate = base_pulse_rate * (1.0 + 10.0 * ovality)
+        pulse_rate = np.nan_to_num(pulse_rate)
         pulse_rate = np.clip(pulse_rate, 1.0, 1000.0)  # Reasonable limits
 
         # Generate Poisson pulse sequence
