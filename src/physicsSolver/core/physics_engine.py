@@ -132,7 +132,7 @@ class physicsEngine:
         debug_print("Registering storage schema for audio-force tracks...")
         config = self.entity_manager.get('config')
         track_names = ['non_collision', 'impact', 'sliding', 'scraping', 'rolling', 'coupling_strength']
-        absolute_sample_idx = config.system.sample_rate * (config.system.start_frame - 1)/self.sfps
+        absolute_sample_idx = config.system.sample_rate * (config.system.start_frame)/self.sfps
         if config.system.enable_noise_enhancement:
             track_names += ['sliding_sound', 'scraping_sound', 'rolling_sound']
         if config.system.enable_proxy_synth:
