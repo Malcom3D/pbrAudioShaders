@@ -181,9 +181,8 @@ class rigidBodyEngine:
 
     def _composer(self):
         # Purge per object final score track from previus execusion
-        score_tracks = self.entity_manager.get('score_tracks')
-        score_ids = list(score_tracks.keys())
-        for score_idx in score_ids:
+        score_tracks = self.entity_manager.get('score_tracks').copy()
+        for score_idx in score_tracks.keys():
             if score_tracks[score_idx].is_final:
                 self.entity_manager.unregister('score_tracks', score_idx)
         
@@ -208,11 +207,18 @@ class rigidBodyEngine:
 
 #        tasks_composer = [self.prebake_composer(obj_idx) for obj_idx in self.obj_dyn + self.obj_static]
 #        results_composer = compute(*tasks_composer)
-        self._save_data(is_score_track_final=True)
+
+        # Purge per object non-final score track
+        score_tracks = self.entity_manager.get('score_tracks').copy()
+        for score_idx in score_tracks.keys():
+            if not score_tracks[score_idx].is_final:
+                self.entity_manager.unregister('score_tracks', score_idx)
+
+        self._save_data()
         self.progress = _update_status(f"{self.status_dir}", "/prebake", 90)
 
-    def _save_data(self, is_score_track_final: bool = False):
-        self.entity_manager.dump(is_score_track_final=is_score_track_final)
+    def _save_data(self):
+        self.entity_manager.dump()
         self.entity_manager._hot.clear()
 #        self.progress = _update_status(f"{self.status_dir}", "/prebake", 99)
 
