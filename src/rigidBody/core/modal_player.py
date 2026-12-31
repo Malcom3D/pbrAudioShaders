@@ -186,7 +186,7 @@ class ModalPlayer:
                             coupling_force[synth_type] += coupling_data * input_force
 #                            debug_print('sample_idx', sample_idx, 'in self.frames_at_sample_rate and not input_signal', input_signal, '== 0.0:')
                             if sample_idx in self.frames_at_sample_rate and not input_signal == 0.0:
-#                                debug_print('occluded_vertices', sample_idx, len(vertex_ids))
+                                debug_print('occluded_vertices', sample_idx, len(vertex_ids), type(vertex_ids))
                                 self.occluded_vertices[sample_idx] = list(dict.fromkeys(self.occluded_vertices.get(sample_idx, []) + vertex_ids))
                             rigidbody_output += self.rigidbody_synth.process(synth_type, vertex_ids, input_signal, contact_area, coupling_data)
 #                     t60_empty = 0
@@ -199,8 +199,8 @@ class ModalPlayer:
                             if not rigidbody_buffers[event_type] == 0:
                                 input_signal = input_force + rigidbody_buffers[event_type]
                                 if sample_idx in self.frames_at_sample_rate and not input_signal == 0.0:
-                                    debug_print('occluded_vertices', sample_idx, len(vertex_ids))
-                                    self.occluded_vertices[sample_idx] = self.occluded_vertices.get(sample_idx, []) + vertex_ids
+                                    debug_print('occluded_vertices', sample_idx, len(vertex_ids), type(vertex_ids))
+                                    self.occluded_vertices[sample_idx] = list(dict.fromkeys(self.occluded_vertices.get(sample_idx, []) + vertex_ids))
                                 rigidbody_output += self.rigidbody_synth.process(event_type, vertex_ids, input_signal, contact_area, coupling_data)
                                 if config_obj.resonance or isinstance(config_obj.connected, np.ndarray):
                                     value = self.resonance_synth.connected_buffer.objs_buffer[self.obj_idx][event_type]
@@ -222,8 +222,8 @@ class ModalPlayer:
                             if not rigidbody_buffers[event_type] == 0:
                                 input_signal = input_force + rigidbody_buffers[event_type]
                                 if sample_idx in self.frames_at_sample_rate and not input_signal == 0.0:
-                                    debug_print('occluded_vertices', sample_idx, len(vertex_ids))
-                                    self.occluded_vertices[sample_idx] = self.occluded_vertices.get(sample_idx, []) + vertex_ids
+                                    debug_print('occluded_vertices', sample_idx, len(vertex_ids), type(vertex_ids))
+                                    self.occluded_vertices[sample_idx] = list(dict.fromkeys(self.occluded_vertices.get(sample_idx, []) + vertex_ids))
                                 rigidbody_output += self.rigidbody_synth.process(event_type, vertex_ids, input_signal, contact_area, coupling_data)
                                 if config_obj.resonance or isinstance(config_obj.connected, np.ndarray):
                                     value = self.resonance_synth.connected_buffer.objs_buffer[self.obj_idx][event_type]
